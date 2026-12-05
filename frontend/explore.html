@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Public Resumes</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <strong>Community Resumes</strong>
+    <div>
+      <a href="dashboard.html">My Dashboard</a>
+      <a href="builder.html">+ Create Resume</a>
+    </div>
+  </nav>
+  <div class="container">
+    <h2 style="margin-bottom:20px;">Public Resumes Shared by Registered Users</h2>
+    <div id="public-list"></div>
+    <div id="viewer-modal" class="card" style="display:none; border:2px solid #2563eb;"></div>
+  </div>
+  <script>
+    function renderPublic() {
+      const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+      const publicOnes = resumes.filter(r => r.isPublic);
+      const list = document.getElementById('public-list');
+      if (!publicOnes.length) {
+        list.innerHTML = `<div class="card">No public resumes yet. Create one and mark it Public!</div>`;
+        return;
+      }
+      list.innerHTML = publicOnes.map(r => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3>${r.name} — <small>${r.role}</small></h3>
+            <p style="color:#555;">By ${r.owner} | ATS Score: ${r.score}/100 | 👁️ Views: <b>${r.views}</b></p>
+          </div>
+          <button class="btn" onclick="viewResume(${r.id})">View Resume</button>
+        </div>
+      `).join('');
+    }
+
+    function viewResume(id) {
+      const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+      const r = resumes.find(item => item.id === id);
+      r.views += 1; // Increments dynamic view count
+      localStorage.setItem('all_resumes', JSON.stringify(resumes));
+      renderPublic();
+
+      const modal = document.getElementById('viewer-modal');
+      modal.style.display = 'block';
+      modal.innerHTML = `
+        <button class="btn btn-outline" style="float:right;" onclick="this.parentElement.style.display='none'">Close</button>
+        <h2>${r.name} (${r.role})</h2>
+        <p style="color:#555; margin-bottom:10px;">${r.contact} | Total Views: <b>${r.views}</b></p>
+        <p><b>Summary:</b> ${r.summary}</p>
+        <p style="margin-top:8px;"><b>Skills:</b> ${r.skills}</p>
+        <p style="margin-top:8px;"><b>Projects:</b> ${r.projects}</p>
+        <p style="margin-top:8px;"><b>Education:</b> ${r.education}</p>
+      `;
+    }
+    renderPublic();
+  </script>
+</body>
+</html>

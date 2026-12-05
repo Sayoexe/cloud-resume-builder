@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <strong>My Dashboard</strong>
+    <div>
+      <a href="builder.html" class="btn">+ Create Resume</a>
+      <a href="explore.html">Public Resumes</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+  <div class="container">
+    <h2 id="welcome-msg" style="margin-bottom:20px;">Welcome!</h2>
+    <div id="my-list"></div>
+  </div>
+  <script>
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{"name":"Student"}');
+    document.getElementById('welcome-msg').innerText = `Welcome, ${user.name}!`;
+
+    function render() {
+      const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+      const container = document.getElementById('my-list');
+      if (!resumes.length) {
+        container.innerHTML = `<div class="card">No resumes yet. Click <b>+ Create Resume</b> above!</div>`;
+        return;
+      }
+      container.innerHTML = resumes.map((r, i) => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3>${r.name} <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span></h3>
+            <p style="color:#555; margin-top:5px;">Role: ${r.role} | ATS Score: <b>${r.score}/100</b> | Views: <b>${r.views}</b></p>
+          </div>
+          <button class="btn btn-outline" onclick="toggleVisibility(${i})">
+            Switch to ${r.isPublic ? 'Private' : 'Public'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleVisibility(index) {
+      const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+      resumes[index].isPublic = !resumes[index].isPublic;
+      localStorage.setItem('all_resumes', JSON.stringify(resumes));
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>

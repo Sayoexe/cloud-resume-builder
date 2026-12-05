@@ -1,0 +1,4 @@
+#resume-preview { border-left: 6px solid #2563eb; padding: 30px; background: white; }
+#resume-preview h1 { color: #1e3a8a; font-size: 28px; }
+#resume-preview .role { color: #2563eb; font-weight: bold; margin-bottom: 10px; }
+#resume-preview h3 { color: #1e3a8a; border-bottom: 2px solid #dbeafe; padding-bottom: 4px; margin: 18px 0 8px; text-transform: uppercase; font-size: 14px; }

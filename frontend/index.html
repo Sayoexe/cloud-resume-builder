@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CloudResume Builder</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <strong>CloudResume</strong>
+    <div>
+      <a href="index.html">Home</a>
+      <a href="explore.html">Public Resumes</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="auth.html" class="btn">Login / Register</a>
+    </div>
+  </nav>
+
+  <div class="container" style="text-align:center; padding-top: 40px;">
+    <div class="card">
+      <h1>Build, Analyze & Share Your Cloud Resume</h1>
+      <p style="margin: 15px 0; color: #555;">Pick job-specific templates, check your ATS Resume Score, and publish to the community.</p>
+      <a href="auth.html" class="btn">Get Started Free</a>
+      <div style="margin-top: 25px; padding: 12px; background: #eff6ff; border-radius: 8px; display: inline-block;">
+        👀 Total Site Visitors: <strong id="global-visitors">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Temporary local visitor counter (will connect to DynamoDB in Phase 3)
+    let visits = Number(localStorage.getItem('site_visits') || 0) + 1;
+    localStorage.setItem('site_visits', visits);
+    document.getElementById('global-visitors').innerText = visits;
+  </script>
+</body>
+</html>
