@@ -2,21 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Dashboard</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
-  <nav>
-    <strong>My Dashboard</strong>
-    <div>
-      <a href="builder.html" class="btn">+ Create Resume</a>
-      <a href="explore.html">Public Resumes</a>
-      <a href="index.html">Logout</a>
+  <nav class="site-nav">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <div class="nav-links">
+      <a href="builder.html" class="btn">+ New resume</a>
+      <a class="nav-link hide-mobile" href="explore.html">Community</a>
+      <a class="nav-link" href="index.html">Logout</a>
     </div>
   </nav>
   <div class="container">
-    <h2 id="welcome-msg" style="margin-bottom:20px;">Welcome!</h2>
-    <div id="my-list"></div>
+    <div class="page-heading">
+      <div class="eyebrow">Your workspace</div>
+      <h1 id="welcome-msg" style="margin-top:6px;">Welcome!</h1>
+    </div>
+    <div class="dashboard-grid">
+      <div class="card stat-card"><span>Total resumes</span><strong id="resume-count">0</strong></div>
+      <div class="card stat-card"><span>Public resumes</span><strong id="public-count">0</strong></div>
+      <div class="card stat-card"><span>Total profile views</span><strong id="view-count">0</strong></div>
+    </div>
+    <div class="resume-list" id="my-list"></div>
   </div>
   <script>
     const user = JSON.parse(localStorage.getItem('currentUser') || '{"name":"Student"}');
@@ -25,15 +34,18 @@
     function render() {
       const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
       const container = document.getElementById('my-list');
+      document.getElementById('resume-count').innerText = resumes.length;
+      document.getElementById('public-count').innerText = resumes.filter(r => r.isPublic).length;
+      document.getElementById('view-count').innerText = resumes.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
       if (!resumes.length) {
-        container.innerHTML = `<div class="card">No resumes yet. Click <b>+ Create Resume</b> above!</div>`;
+        container.innerHTML = `<div class="card empty-state"><span class="brand-mark">C</span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="builder.html">Create resume</a></div>`;
         return;
       }
       container.innerHTML = resumes.map((r, i) => `
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="card resume-row">
           <div>
             <h3>${r.name} <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span></h3>
-            <p style="color:#555; margin-top:5px;">Role: ${r.role} | ATS Score: <b>${r.score}/100</b> | Views: <b>${r.views}</b></p>
+            <p class="resume-meta">${r.role} · ATS <b>${r.score}/100</b> · ${r.views} views</p>
           </div>
           <button class="btn btn-outline" onclick="toggleVisibility(${i})">
             Switch to ${r.isPublic ? 'Private' : 'Public'}

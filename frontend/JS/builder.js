@@ -35,6 +35,8 @@ function calculateATS(name, contact, summary, skills, projects, education) {
 
   document.getElementById('ats-score').innerText = score;
   document.getElementById('ats-tip').innerText = tips.length ? "Tip: " + tips[0] : "Great job! Your resume is ATS-ready.";
+  document.getElementById('score-ring').style.background =
+    `conic-gradient(var(--primary) ${score}%, #eceef5 ${score}%)`;
 }
 
 function saveResume() {

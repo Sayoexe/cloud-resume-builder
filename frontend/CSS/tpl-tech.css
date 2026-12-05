@@ -1,4 +1,6 @@
-#resume-preview { border-left: 6px solid #2563eb; padding: 30px; background: white; }
-#resume-preview h1 { color: #1e3a8a; font-size: 28px; }
-#resume-preview .role { color: #2563eb; font-weight: bold; margin-bottom: 10px; }
-#resume-preview h3 { color: #1e3a8a; border-bottom: 2px solid #dbeafe; padding-bottom: 4px; margin: 18px 0 8px; text-transform: uppercase; font-size: 14px; }
+#resume-preview { border: 0; border-left: 6px solid #635bff; padding: 36px 38px; background: white; }
+#resume-preview h1 { color: #172033; font-size: 34px; letter-spacing: -0.04em; }
+#resume-preview .role { color: #635bff; font-weight: 800; margin: 5px 0 10px; }
+#resume-preview .contact { color: #667085; font-size: 13px; }
+#resume-preview h3 { color: #5148e5; border-bottom: 1px solid #e7e9f8; padding-bottom: 7px; margin: 22px 0 9px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+#resume-preview p { color: #4b5568; line-height: 1.65; }

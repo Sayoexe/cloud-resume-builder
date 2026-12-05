@@ -2,51 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resume Builder</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link id="template-css" rel="stylesheet" href="css/tpl-tech.css">
+  <link rel="stylesheet" href="CSS/style.css">
+  <link id="template-css" rel="stylesheet" href="CSS/tpl-tech.css">
 </head>
 <body>
-  <nav>
-    <strong>CloudResume Builder</strong>
-    <div>
-      <a href="dashboard.html">My Dashboard</a>
-      <a href="explore.html">Public Resumes</a>
+  <nav class="site-nav">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <div class="nav-links">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link hide-mobile" href="explore.html">Community</a>
     </div>
   </nav>
 
   <div class="container grid-2">
     <!-- LEFT: INPUT FORM -->
-    <div class="card no-print">
-      <h3>1. Choose Job Profile & Template</h3>
-      <select id="jobProfile" onchange="changeTemplate()">
-        <option value="Software / Cloud Engineer|css/tpl-tech.css">Software / Cloud Engineer (Modern Tech)</option>
-        <option value="Business / Management Analyst|css/tpl-classic.css">Business / Management Analyst (Classic)</option>
-      </select>
-
-      <h3>2. Enter Your Details</h3>
-      <input type="text" id="fullName" placeholder="Full Name" oninput="updateResume()">
-      <input type="text" id="contact" placeholder="Email | Phone | GitHub / LinkedIn URL" oninput="updateResume()">
-      <textarea id="summary" rows="2" placeholder="Professional Summary..." oninput="updateResume()"></textarea>
-      <input type="text" id="skills" placeholder="Skills (e.g., AWS, Python, SQL, Git, HTML)" oninput="updateResume()">
-      <textarea id="projects" rows="3" placeholder="Projects / Experience (Tip: Add numbers like 'Reduced load time by 40%')" oninput="updateResume()"></textarea>
-      <input type="text" id="education" placeholder="Education (e.g., BCA - Techno Main Salt Lake)" oninput="updateResume()">
-
-      <label><input type="checkbox" id="isPublic" style="width:auto;"> Make this resume Public (others can view it)</label>
-      <div style="margin-top:15px; display:flex; gap:10px;">
-        <button class="btn" onclick="saveResume()">Save Resume</button>
+    <div class="card no-print builder-form">
+      <div class="page-heading">
+        <div class="eyebrow">Resume builder</div>
+        <h2 style="margin-top:6px;">Shape your story</h2>
+      </div>
+      <div class="form-section">
+        <h3>JOB PROFILE & TEMPLATE</h3>
+        <select id="jobProfile" onchange="changeTemplate()">
+          <option value="Software / Cloud Engineer|CSS/tpl-tech.css">Software / Cloud Engineer — Modern Tech</option>
+          <option value="Business / Management Analyst|CSS/tpl-classic.css">Business / Management Analyst — Classic</option>
+        </select>
+      </div>
+      <div class="form-section">
+        <h3>PERSONAL DETAILS</h3>
+        <input type="text" id="fullName" placeholder="Full name" oninput="updateResume()">
+        <input type="text" id="contact" placeholder="Email | phone | GitHub / LinkedIn" oninput="updateResume()">
+        <textarea id="summary" rows="3" placeholder="Professional summary" oninput="updateResume()"></textarea>
+        <input type="text" id="skills" placeholder="Skills: AWS, Python, SQL, Git" oninput="updateResume()">
+        <textarea id="projects" rows="4" placeholder="Projects or experience — include measurable results" oninput="updateResume()"></textarea>
+        <input type="text" id="education" placeholder="Education" oninput="updateResume()">
+        <label class="check-row"><input type="checkbox" id="isPublic"> Share publicly with the community</label>
+      </div>
+      <div class="action-row">
+        <button class="btn" onclick="saveResume()">Save resume</button>
         <button class="btn btn-outline" onclick="window.print()">Download PDF</button>
       </div>
     </div>
 
     <!-- RIGHT: LIVE PREVIEW & ATS SCORE -->
     <div>
-      <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="card no-print score-card">
         <div>
-          <strong>Live ATS Resume Score:</strong>
-          <p id="ats-tip" style="font-size:13px; color:#555;">Start typing to analyze your resume...</p>
+          <strong>Live ATS score</strong>
+          <p id="ats-tip">Start typing to analyze your resume...</p>
         </div>
-        <div style="font-size:28px; font-weight:bold; color:#2563eb;"><span id="ats-score">0</span>/100</div>
+        <div class="score-ring" id="score-ring"><div class="score-ring-inner"><span id="ats-score">0</span></div></div>
       </div>
 
       <div id="resume-preview" class="card">
@@ -64,6 +71,6 @@
       </div>
     </div>
   </div>
-  <script src="js/builder.js"></script>
+  <script src="JS/builder.js"></script>
 </body>
 </html>

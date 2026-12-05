@@ -2,21 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Public Resumes</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
-  <nav>
-    <strong>Community Resumes</strong>
-    <div>
-      <a href="dashboard.html">My Dashboard</a>
-      <a href="builder.html">+ Create Resume</a>
+  <nav class="site-nav">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <div class="nav-links">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a href="builder.html" class="btn">+ New resume</a>
     </div>
   </nav>
   <div class="container">
-    <h2 style="margin-bottom:20px;">Public Resumes Shared by Registered Users</h2>
-    <div id="public-list"></div>
-    <div id="viewer-modal" class="card" style="display:none; border:2px solid #2563eb;"></div>
+    <div class="page-heading">
+      <div class="eyebrow">Community</div>
+      <h1 style="margin-top:6px;">Resumes worth exploring</h1>
+      <p class="muted" style="margin-top:8px;">Discover profiles shared by the CloudResume community.</p>
+    </div>
+    <div class="public-grid" id="public-list"></div>
+    <div id="viewer-modal" class="card viewer-modal" style="display:none;"></div>
   </div>
   <script>
     function renderPublic() {
@@ -24,16 +29,18 @@
       const publicOnes = resumes.filter(r => r.isPublic);
       const list = document.getElementById('public-list');
       if (!publicOnes.length) {
-        list.innerHTML = `<div class="card">No public resumes yet. Create one and mark it Public!</div>`;
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark">C</span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Create a resume and choose public sharing.</p><a class="btn" href="builder.html">Create resume</a></div>`;
         return;
       }
       list.innerHTML = publicOnes.map(r => `
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="card public-card">
+          <div class="public-card-top">
           <div>
             <h3>${r.name} — <small>${r.role}</small></h3>
-            <p style="color:#555;">By ${r.owner} | ATS Score: ${r.score}/100 | 👁️ Views: <b>${r.views}</b></p>
+            <p>By ${r.owner} · ATS ${r.score}/100 · ${r.views} views</p>
           </div>
-          <button class="btn" onclick="viewResume(${r.id})">View Resume</button>
+          </div>
+          <button class="btn btn-outline" onclick="viewResume(${r.id})">View resume</button>
         </div>
       `).join('');
     }

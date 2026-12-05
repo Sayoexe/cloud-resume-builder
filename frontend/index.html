@@ -2,30 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CloudResume Builder</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
-  <nav>
-    <strong>CloudResume</strong>
-    <div>
-      <a href="index.html">Home</a>
-      <a href="explore.html">Public Resumes</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="auth.html" class="btn">Login / Register</a>
+  <nav class="site-nav">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <div class="nav-links">
+      <a class="nav-link active" href="index.html">Home</a>
+      <a class="nav-link hide-mobile" href="explore.html">Community</a>
+      <a class="nav-link hide-mobile" href="dashboard.html">Dashboard</a>
+      <a href="auth.html" class="btn">Get started</a>
     </div>
   </nav>
 
-  <div class="container" style="text-align:center; padding-top: 40px;">
-    <div class="card">
-      <h1>Build, Analyze & Share Your Cloud Resume</h1>
-      <p style="margin: 15px 0; color: #555;">Pick job-specific templates, check your ATS Resume Score, and publish to the community.</p>
-      <a href="auth.html" class="btn">Get Started Free</a>
-      <div style="margin-top: 25px; padding: 12px; background: #eff6ff; border-radius: 8px; display: inline-block;">
-        👀 Total Site Visitors: <strong id="global-visitors">0</strong>
+  <main class="hero">
+    <section class="hero-copy">
+      <div class="eyebrow">The modern resume workspace</div>
+      <h1>Turn your experience into <span>your next opportunity.</span></h1>
+      <p>Build a polished, ATS-friendly resume with job-specific templates, live feedback, and a one-click way to share it with the community.</p>
+      <div class="hero-actions">
+        <a href="auth.html" class="btn">Build my resume <span>→</span></a>
+        <a href="explore.html" class="btn btn-outline">Explore resumes</a>
       </div>
-    </div>
-  </div>
+      <div class="hero-proof">
+        <span><strong>3 free</strong> resume templates</span>
+        <span><strong>Live</strong> ATS analysis</span>
+        <span><strong>Instant</strong> PDF export</span>
+      </div>
+      <div class="visitor-chip"><span>●</span> <strong id="global-visitors">0</strong> visitors on CloudResume</div>
+    </section>
+    <section class="hero-art" aria-label="Resume builder preview">
+      <div class="floating-stat score"><strong>92/100</strong>ATS score</div>
+      <div class="resume-window">
+        <div class="skeleton-name"></div>
+        <div class="skeleton-role"></div>
+        <div class="skeleton-heading"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-block">
+          <div class="skeleton-heading"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+        <div class="skeleton-block">
+          <div class="skeleton-heading"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      </div>
+      <div class="floating-stat views"><strong>1.2k</strong>profile views</div>
+    </section>
+  </main>
 
   <script>
     // Temporary local visitor counter (will connect to DynamoDB in Phase 3)
