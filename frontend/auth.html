@@ -22,5 +22,41 @@
       </div>
     </div>
   </main>
+  <script>
+  async function loginUser() {
+    const name = document.getElementById('userName')?.value.trim() || "Student User";
+    const email = document.getElementById('userEmail')?.value.trim().toLowerCase();
+    const passwordEl = document.getElementById('userPassword') || document.getElementById('password') || document.querySelector('input[type="password"]');
+    const password = passwordEl ? passwordEl.value.trim() : "";
+
+    if (!email) return alert("Please enter an email!");
+    if (!password) return alert("Please enter a password!");
+
+    // Wipe any previous user's cached session and resumes first
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('all_resumes');
+
+    try {
+      let result;
+      try {
+        // First try logging in with the entered email & password
+        result = await apiRequest("/login", "POST", { email, password });
+      } catch (loginErr) {
+        // Only auto-register if the user account does not exist yet
+        if (loginErr.message.toLowerCase().includes("not found") || loginErr.message.toLowerCase().includes("invalid")) {
+          result = await apiRequest("/register", "POST", { name, email, password });
+        } else {
+          throw loginErr;
+        }
+      }
+
+      const userObj = result.user || { name, email };
+      localStorage.setItem('currentUser', JSON.stringify(userObj));
+      window.location.href = 'dashboard.html';
+    } catch (err) {
+      alert("Authentication failed: " + err.message);
+    }
+  }
+</script>
 </body>
 </html>
