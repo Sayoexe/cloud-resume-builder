@@ -1,0 +1,69 @@
+# =====================================
+# Python
+# =====================================
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# =====================================
+# Environment Variables and Secrets
+# =====================================
+
+.env
+.env.*
+!.env.example
+
+# =====================================
+# AWS Lambda Deployment Files
+# =====================================
+
+backend/lambda_package/
+backend/lambda_deployment.zip
+
+# =====================================
+# IDE and Editor Files
+# =====================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =====================================
+# Operating System Files
+# =====================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =====================================
+# Logs and Temporary Files
+# =====================================
+
+*.log
+*.tmp
+*.bak
+
+# =====================================
+# Test and Coverage Files
+# =====================================
+
+.pytest_cache/
+.coverage
+htmlcov/
