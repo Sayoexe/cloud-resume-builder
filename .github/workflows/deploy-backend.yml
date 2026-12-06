@@ -1,0 +1,62 @@
+
+name: Deploy Backend to AWS Lambda
+
+on:
+  push:
+    branches:
+      - phase-7-github-actions
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Get project files from GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Connect to AWS
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # Step 3: Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Step 4: Install dependencies and package Lambda
+      - name: Package Lambda function
+        run: |
+          cd backend
+          mkdir package
+          pip install -r requirements.txt -t package/
+          cp lambda_function.py package/
+          cd package
+          zip -r ../lambda-deployment.zip .
+
+      # Step 5: Deploy ZIP to AWS Lambda
+      - name: Deploy Lambda function
+        run: |
+          aws lambda update-function-code \
+            --function-name ${{ secrets.LAMBDA_FUNCTION_NAME }} \
+            --zip-file fileb://backend/lambda-deployment.zip
+
+      # Step 6: Verify deployment
+      - name: Verify Lambda deployment
+        run: |
+          aws lambda get-function \
+            --function-name ${{ secrets.LAMBDA_FUNCTION_NAME }}
