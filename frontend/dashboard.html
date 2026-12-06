@@ -28,6 +28,7 @@
     <div class="resume-list" id="my-list"></div>
   </div>
   <script src="JS/app.js"></script>
+  <script src="JS/app.js"></script>
   <script>
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (!user || !user.email) {
@@ -36,17 +37,31 @@
       document.getElementById('welcome-msg').innerText = `Welcome, ${user.name || 'Student'}!`;
     }
 
+    // Make sure clicking Logout clears both currentUser and cached resumes
+    document.querySelectorAll('a[href="auth.html"], button').forEach(el => {
+      if (el.innerText.trim().toLowerCase() === 'logout') {
+        el.addEventListener('click', () => {
+          localStorage.removeItem('currentUser');
+          localStorage.removeItem('all_resumes');
+        });
+      }
+    });
+
     let resumesList = [];
 
     async function render() {
       const container = document.getElementById('my-list');
       try {
         const data = await apiRequest(`/resumes?email=${encodeURIComponent(user.email)}`, 'GET');
-        resumesList = Array.isArray(data) ? data : (data.resumes || []);
+        const rawList = Array.isArray(data) ? data : (data.resumes || []);
+        // Strictly filter to only the logged-in user's email
+        resumesList = rawList.filter(r =>
+          (r.ownerEmail || r.email || '').toLowerCase() === user.email.toLowerCase()
+        );
         localStorage.setItem('all_resumes', JSON.stringify(resumesList));
       } catch (err) {
         console.error('Failed to fetch resumes from AWS:', err);
-        resumesList = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+        resumesList = [];
       }
 
       document.getElementById('resume-count').innerText = resumesList.length;
@@ -61,7 +76,7 @@
       container.innerHTML = resumesList.map((r, i) => `
         <div class="card resume-row">
           <div>
-            <h3>${r.name || 'Untitled Resume'} <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span></h3>
+            <h3>${r.title || r.name || 'Untitled Resume'} <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span></h3>
             <p class="resume-meta">${r.role || 'Role'} · ATS <b>${r.score || 0}/100</b> · ${r.views || 0} views</p>
           </div>
           <button class="btn btn-outline" onclick="toggleVisibility(${i})">
@@ -93,6 +108,7 @@
         alert('Could not update visibility: ' + err.message);
       }
     }
+
     render();
   </script>
 </body>
