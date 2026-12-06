@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | CloudResume</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <div class="nav-links"><a class="nav-link" href="auth.html">← Back to options</a></div>
+  </nav>
+  <main class="auth-shell">
+    <form class="card auth-card" id="register-form">
+      <div class="eyebrow">Join CloudResume</div>
+      <h1>Create your account</h1>
+      <p class="muted">Start building a resume that helps you move forward.</p>
+      <label for="user-name">Full name</label>
+      <input id="user-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+      <label for="user-email">Email</label>
+      <input id="user-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="user-password">Password</label>
+      <input id="user-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+      <button class="btn auth-submit" type="submit">Create account <span>→</span></button>
+      <p class="auth-message" id="register-message" role="status" aria-live="polite"></p>
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </form>
+  </main>
+  <script src="JS/app.js"></script>
+  <script>
+    const registerForm = document.getElementById('register-form');
+    const registerMessage = document.getElementById('register-message');
+
+    registerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(registerForm);
+      const submitButton = registerForm.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      registerMessage.textContent = '';
+      registerMessage.className = 'auth-message';
+
+      try {
+        await apiRequest('/register', 'POST', {
+          name: formData.get('name').trim(),
+          email: formData.get('email').trim(),
+          password: formData.get('password')
+        });
+        registerMessage.classList.add('success');
+        registerMessage.textContent = 'Account created. You can now log in.';
+        registerForm.reset();
+      } catch (error) {
+        registerMessage.classList.add('error');
+        registerMessage.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | CloudResume</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <div class="nav-links"><a class="nav-link" href="auth.html">← Back to options</a></div>
+  </nav>
+  <main class="auth-shell">
+    <form class="card auth-card" id="login-form">
+      <div class="eyebrow">Welcome back</div>
+      <h1>Log in to your account</h1>
+      <p class="muted">Pick up where you left off and keep building your resume.</p>
+      <label for="user-email">Email</label>
+      <input id="user-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="user-password">Password</label>
+      <input id="user-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+      <button class="btn auth-submit" type="submit">Log in <span>→</span></button>
+      <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
+      <p class="auth-switch">New to CloudResume? <a href="register.html">Create an account</a></p>
+    </form>
+  </main>
+  <script src="JS/app.js"></script>
+  <script>
+    const loginForm = document.getElementById('login-form');
+    const loginMessage = document.getElementById('login-message');
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(loginForm);
+      const submitButton = loginForm.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      loginMessage.textContent = '';
+      loginMessage.className = 'auth-message';
+
+      try {
+        const user = await apiRequest('/login', 'POST', {
+          email: formData.get('email').trim(),
+          password: formData.get('password')
+        });
+        localStorage.setItem('currentUser', JSON.stringify({
+          name: user.name,
+          email: user.email
+        }));
+        window.location.href = 'dashboard.html';
+      } catch (error) {
+        loginMessage.classList.add('error');
+        loginMessage.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

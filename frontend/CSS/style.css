@@ -227,6 +227,17 @@ label { color: #4d566b; font-size: 13px; font-weight: 700; }
 .auth-card h1 { font-size: 30px; letter-spacing: -0.04em; margin: 8px 0 8px; }
 .auth-card .btn { margin-top: 8px; }
 .auth-card label { display: block; margin-top: 10px; }
+.auth-choice { text-align: center; }
+.auth-choice .muted { line-height: 1.6; margin-top: 10px; }
+.auth-choice-actions { display: grid; gap: 12px; margin-top: 24px; }
+.auth-choice-actions .btn { width: 100%; }
+.auth-submit { width: 100%; margin-top: 8px; }
+.auth-submit:disabled { cursor: wait; opacity: 0.7; transform: none; }
+.auth-message { min-height: 20px; margin-top: 12px; font-size: 13px; }
+.auth-message.success { color: var(--green); }
+.auth-message.error { color: var(--red); }
+.auth-switch { margin-top: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+.auth-switch a { color: var(--primary); font-weight: 700; }
 
 .builder-form h3 { font-size: 13px; letter-spacing: 0.02em; margin: 4px 0 10px; }
 .form-section + .form-section { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
