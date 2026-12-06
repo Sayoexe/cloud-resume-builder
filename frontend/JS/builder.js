@@ -39,15 +39,25 @@ function calculateATS(name, contact, summary, skills, projects, education) {
     `conic-gradient(var(--primary) ${score}%, #eceef5 ${score}%)`;
 }
 
-function saveResume() {
-  const user = JSON.parse(localStorage.getItem('currentUser') || '{"name":"Student"}');
-  const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
-  const jobInfo = document.getElementById('jobProfile').value.split('|');
+async function saveResume() {
+  const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  if (!user || !user.email) {
+    alert("Please log in first!");
+    window.location.href = 'auth.html';
+    return;
+  }
 
-  resumes.push({
-    id: Date.now(),
-    owner: user.name,
-    name: document.getElementById('fullName').value || "Untitled Resume",
+  const jobInfo = document.getElementById('jobProfile').value.split('|');
+  const fullName = document.getElementById('fullName').value.trim() || "Untitled Resume";
+
+  const newResume = {
+    id: String(Date.now()),
+    resumeId: String(Date.now()),
+    ownerEmail: user.email,
+    email: user.email,
+    owner: user.name || "Student",
+    title: fullName,
+    name: fullName,
     role: jobInfo[0],
     template: jobInfo[1],
     contact: document.getElementById('contact').value,
@@ -55,12 +65,20 @@ function saveResume() {
     skills: document.getElementById('skills').value,
     projects: document.getElementById('projects').value,
     education: document.getElementById('education').value,
-    score: document.getElementById('ats-score').innerText,
+    score: Number(document.getElementById('ats-score').innerText) || 0,
     isPublic: document.getElementById('isPublic').checked,
     views: 0
-  });
+  };
 
-  localStorage.setItem('all_resumes', JSON.stringify(resumes));
-  alert("Resume saved!");
-  window.location.href = 'dashboard.html';
+  try {
+    const saved = await apiRequest('/resumes', 'POST', newResume);
+    const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+    resumes.push(saved.resume || newResume);
+    localStorage.setItem('all_resumes', JSON.stringify(resumes));
+
+    alert("Resume saved to cloud!");
+    window.location.href = 'dashboard.html';
+  } catch (err) {
+    alert("Failed to save resume: " + err.message);
+  }
 }
