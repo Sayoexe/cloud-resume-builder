@@ -25,14 +25,33 @@
       <button class="btn" style="width:100%;" onclick="loginUser()">Continue to dashboard <span>→</span></button>
     </div>
   </main>
+  
+  <script src="JS/app.js"></script>
   <script>
-    function loginUser() {
-      const name = document.getElementById('userName').value.trim() || "Student User";
-      const email = document.getElementById('userEmail').value.trim();
-      if (!email) return alert("Please enter an email!");
-      localStorage.setItem('currentUser', JSON.stringify({ name, email }));
+  async function loginUser() {
+    const name = document.getElementById('userName').value.trim() || "Student User";
+    const email = document.getElementById('userEmail').value.trim();
+    const passwordEl = document.getElementById('userPassword');
+    const password = passwordEl ? passwordEl.value.trim() : "DefaultPass123!";
+
+    if (!email) return alert("Please enter an email!");
+
+    try {
+      // Try logging in first; if user does not exist yet, register automatically
+      let result;
+      try {
+        result = await apiRequest("/login", "POST", { email, password });
+      } catch (loginErr) {
+        result = await apiRequest("/register", "POST", { name, email, password });
+      }
+
+      const userObj = result.user || { name, email };
+      localStorage.setItem('currentUser', JSON.stringify(userObj));
       window.location.href = 'dashboard.html';
+    } catch (err) {
+      alert("Authentication failed: " + err.message);
     }
-  </script>
+  }
+</script>
 </body>
 </html>

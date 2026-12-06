@@ -1,4 +1,3 @@
-
 import boto3
 import hashlib
 import secrets
@@ -29,7 +28,7 @@ HASH_ITERATIONS = 600000
 
 
 # ==========================================
-# CUSTOM JSON ENCODER
+# CUSTOM JSON ENCODER & CORS RESPONSE
 # ==========================================
 
 class DecimalEncoder(json.JSONEncoder):
@@ -48,6 +47,12 @@ def json_response(status_code, data):
 
     return {
         "statusCode": status_code,
+        "headers": {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Headers": "Content-Type,x-api-key",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
+        },
         "body": json.dumps(data, cls=DecimalEncoder)
     }
 
@@ -590,6 +595,10 @@ def lambda_handler(event, context):
         if not path:
             path = event.get("rawPath", "")
 
+        # Handle browser CORS preflight checks
+        if http_method == "OPTIONS":
+            return json_response(200, {"message": "CORS preflight OK"})
+
         # Parse request body
         body = event.get("body")
 
@@ -599,6 +608,11 @@ def lambda_handler(event, context):
             data = body
         else:
             data = {}
+
+        # Merge URL query parameters (e.g., GET /resumes/my?ownerEmail=...)
+        query_params = event.get("queryStringParameters") or {}
+        if isinstance(query_params, dict):
+            data = {**query_params, **data}
 
         # Route requests
         routes = {

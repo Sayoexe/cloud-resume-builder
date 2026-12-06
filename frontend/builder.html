@@ -71,6 +71,12 @@
       </div>
     </div>
   </div>
-  <script src="JS/builder.js"></script>
+  <script src="JS/app.js"></script>
+  <script>
+  if (!JSON.parse(localStorage.getItem('currentUser') || 'null')?.email) {
+    window.location.href = 'auth.html';
+  }
+</script>
+<script src="JS/builder.js"></script>
 </body>
 </html>

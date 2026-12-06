@@ -27,25 +27,42 @@
     </div>
     <div class="resume-list" id="my-list"></div>
   </div>
+  <script src="JS/app.js"></script>
   <script>
-    const user = JSON.parse(localStorage.getItem('currentUser') || '{"name":"Student"}');
-    document.getElementById('welcome-msg').innerText = `Welcome, ${user.name}!`;
+    const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+    if (!user || !user.email) {
+      window.location.href = 'auth.html';
+    } else {
+      document.getElementById('welcome-msg').innerText = `Welcome, ${user.name || 'Student'}!`;
+    }
 
-    function render() {
-      const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+    let resumesList = [];
+
+    async function render() {
       const container = document.getElementById('my-list');
-      document.getElementById('resume-count').innerText = resumes.length;
-      document.getElementById('public-count').innerText = resumes.filter(r => r.isPublic).length;
-      document.getElementById('view-count').innerText = resumes.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
-      if (!resumes.length) {
+      try {
+        const data = await apiRequest(`/resumes?email=${encodeURIComponent(user.email)}`, 'GET');
+        resumesList = Array.isArray(data) ? data : (data.resumes || []);
+        localStorage.setItem('all_resumes', JSON.stringify(resumesList));
+      } catch (err) {
+        console.error('Failed to fetch resumes from AWS:', err);
+        resumesList = JSON.parse(localStorage.getItem('all_resumes') || '[]');
+      }
+
+      document.getElementById('resume-count').innerText = resumesList.length;
+      document.getElementById('public-count').innerText = resumesList.filter(r => r.isPublic).length;
+      document.getElementById('view-count').innerText = resumesList.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
+
+      if (!resumesList.length) {
         container.innerHTML = `<div class="card empty-state"><span class="brand-mark">C</span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="builder.html">Create resume</a></div>`;
         return;
       }
-      container.innerHTML = resumes.map((r, i) => `
+
+      container.innerHTML = resumesList.map((r, i) => `
         <div class="card resume-row">
           <div>
-            <h3>${r.name} <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span></h3>
-            <p class="resume-meta">${r.role} · ATS <b>${r.score}/100</b> · ${r.views} views</p>
+            <h3>${r.name || 'Untitled Resume'} <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span></h3>
+            <p class="resume-meta">${r.role || 'Role'} · ATS <b>${r.score || 0}/100</b> · ${r.views || 0} views</p>
           </div>
           <button class="btn btn-outline" onclick="toggleVisibility(${i})">
             Switch to ${r.isPublic ? 'Private' : 'Public'}
@@ -54,11 +71,27 @@
       `).join('');
     }
 
-    function toggleVisibility(index) {
-      const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
-      resumes[index].isPublic = !resumes[index].isPublic;
-      localStorage.setItem('all_resumes', JSON.stringify(resumes));
-      render();
+    async function toggleVisibility(index) {
+      const target = resumesList[index];
+      if (!target) return;
+
+      const updatedResume = {
+        ...target,
+        isPublic: !target.isPublic,
+        ownerEmail: user.email,
+        email: user.email,
+        title: target.title || target.name || 'Untitled Resume',
+        name: target.name || target.title || 'Untitled Resume'
+      };
+
+      try {
+        await apiRequest('/resumes', 'POST', updatedResume);
+        resumesList[index] = updatedResume;
+        localStorage.setItem('all_resumes', JSON.stringify(resumesList));
+        render();
+      } catch (err) {
+        alert('Could not update visibility: ' + err.message);
+      }
     }
     render();
   </script>
