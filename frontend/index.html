@@ -129,7 +129,23 @@
         </article>
       </div>
     </section>
+
+    <section class="home-section" aria-labelledby="public-resumes-heading">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">Community showcase</div>
+          <h2 id="public-resumes-heading">Public resumes from everyone</h2>
+        </div>
+        <a href="explore.html" class="btn btn-outline btn-sm">Open full Community →</a>
+      </div>
+      <div class="community-count" id="home-public-count">Loading public resumes...</div>
+      <div class="public-grid" id="home-public-list"></div>
+    </section>
   </main>
+
+  <div id="viewer-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-resume-title">
+    <div id="viewer-modal" class="card viewer-modal"></div>
+  </div>
 
   <footer class="site-footer">
     <span>© CloudResume — Organized resume workspace</span>
@@ -142,11 +158,37 @@
   </footer>
 
   <script src="JS/app.js"></script>
+  <script src="JS/public-resumes.js"></script>
   <script>
     // Temporary local visitor counter (will connect to DynamoDB in Phase 3)
     let visits = Number(localStorage.getItem('site_visits') || 0) + 1;
     localStorage.setItem('site_visits', visits);
     document.getElementById('global-visitors').innerText = visits;
+
+    let homePublicResumes = [];
+
+    function drawHomePublicResumes() {
+      const list = document.getElementById('home-public-list');
+      const countEl = document.getElementById('home-public-count');
+      if (!homePublicResumes.length) {
+        countEl.textContent = '0 public resumes available';
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark">C</span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Publish a resume as public to showcase it here for everyone.</p><a class="btn" href="builder.html">Create resume</a></div>`;
+        return;
+      }
+      countEl.textContent = `Showing ${homePublicResumes.length} public resume${homePublicResumes.length === 1 ? '' : 's'} — visible without logging in`;
+      list.innerHTML = homePublicResumes.map(buildPublicCardHtml).join('');
+    }
+
+    async function viewResume(id) {
+      const r = homePublicResumes.find(item => String(item.resumeId || item.id) === String(id));
+      await openPublicResumeModal(r, homePublicResumes, drawHomePublicResumes);
+    }
+
+    initViewerModalEvents();
+    fetchPublicResumes().then(items => {
+      homePublicResumes = items;
+      drawHomePublicResumes();
+    });
   </script>
 </body>
 </html>
