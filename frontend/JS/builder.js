@@ -101,8 +101,9 @@ async function saveResume() {
     }
 
     const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
-    resumes.push(saved.resume || {
+    resumes.unshift(saved.resume || {
       ...newResume,
+      createdAt: new Date().toISOString(),
       ...(saved.resumeId ? { id: saved.resumeId, resumeId: saved.resumeId } : {})
     });
     localStorage.setItem('all_resumes', JSON.stringify(resumes));
