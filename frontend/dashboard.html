@@ -55,6 +55,11 @@
           <button type="button" class="filter-tab" data-filter="public">Public</button>
           <button type="button" class="filter-tab" data-filter="private">Private</button>
         </div>
+        <select id="dashboard-sort" class="compact-input" style="width:auto; min-width:150px;" aria-label="Sort resumes">
+          <option value="newest">New to Old</option>
+          <option value="oldest">Old to New</option>
+          <option value="az">A–Z (Title)</option>
+        </select>
         <input type="search" id="dashboard-search" class="compact-input" placeholder="Filter your resumes..." aria-label="Filter your resumes">
       </div>
     </div>
@@ -93,9 +98,16 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getResumeTime(r) {
+      const raw = r.createdAt || r.updatedAt || '';
+      const parsed = raw ? Date.parse(raw) : NaN;
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
     function drawDashboardList() {
       const container = document.getElementById('my-list');
       const query = document.getElementById('dashboard-search').value.trim().toLowerCase();
+      const sortMode = document.getElementById('dashboard-sort').value;
 
       if (!resumesList.length) {
         container.innerHTML = `<div class="card empty-state"><span class="brand-mark">C</span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="builder.html">Create resume</a></div>`;
@@ -111,6 +123,31 @@
           const title = (r.title || r.name || '').toLowerCase();
           const role = (r.role || '').toLowerCase();
           return title.includes(query) || role.includes(query);
+        })
+        .sort((a, b) => {
+          if (sortMode === 'az') {
+            const aTitle = (a.r.title || a.r.name || 'Untitled Resume').trim();
+            const bTitle = (b.r.title || b.r.name || 'Untitled Resume').trim();
+            const aLower = aTitle.toLowerCase();
+            const bLower = bTitle.toLowerCase();
+            if (aLower !== bLower) {
+              return aLower.localeCompare(bLower, undefined, { sensitivity: 'base' });
+            }
+            const exactCmp = aTitle.localeCompare(bTitle);
+            if (exactCmp !== 0) return exactCmp;
+            return getResumeTime(b.r) - getResumeTime(a.r);
+          }
+
+          if (sortMode === 'oldest') {
+            const diff = getResumeTime(a.r) - getResumeTime(b.r);
+            if (diff !== 0) return diff;
+            return b.originalIndex - a.originalIndex;
+          }
+
+          // Default: newest first (New to Old)
+          const diff = getResumeTime(b.r) - getResumeTime(a.r);
+          if (diff !== 0) return diff;
+          return a.originalIndex - b.originalIndex;
         });
 
       if (!filtered.length) {
@@ -145,6 +182,7 @@
 
     function resetDashboardFilters() {
       currentFilter = 'all';
+      document.getElementById('dashboard-sort').value = 'newest';
       document.getElementById('dashboard-search').value = '';
       document.querySelectorAll('.filter-tab').forEach(tab => {
         tab.classList.toggle('active', tab.getAttribute('data-filter') === 'all');
@@ -243,6 +281,7 @@
         drawDashboardList();
       });
     });
+    document.getElementById('dashboard-sort').addEventListener('change', drawDashboardList);
     document.getElementById('dashboard-search').addEventListener('input', drawDashboardList);
     document.getElementById('dash-modal-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'dash-modal-backdrop') closeDashModal();
