@@ -72,11 +72,37 @@ async function saveResume() {
 
   try {
     const saved = await apiRequest('/resumes', 'POST', newResume);
+    let visibilityError = null;
+
+    if (newResume.isPublic) {
+      try {
+        const resumeId = saved.resumeId || (saved.resume && saved.resume.resumeId);
+        if (!resumeId) {
+          throw new Error("The server did not return the saved resume ID.");
+        }
+
+        await apiRequest('/resumes/visibility', 'PUT', {
+          resumeId,
+          ownerEmail: user.email,
+          isPublic: true
+        });
+      } catch (err) {
+        visibilityError = err;
+      }
+    }
+
     const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
-    resumes.push(saved.resume || newResume);
+    resumes.push(saved.resume || {
+      ...newResume,
+      ...(saved.resumeId ? { id: saved.resumeId, resumeId: saved.resumeId } : {})
+    });
     localStorage.setItem('all_resumes', JSON.stringify(resumes));
 
-    alert("Resume saved to cloud!");
+    if (visibilityError) {
+      alert("Resume saved, but could not share it publicly: " + visibilityError.message);
+    } else {
+      alert("Resume saved to cloud!");
+    }
     window.location.href = 'dashboard.html';
   } catch (err) {
     alert("Failed to save resume: " + err.message);

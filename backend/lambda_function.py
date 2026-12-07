@@ -197,10 +197,16 @@ def create_resume(data):
     owner_email = data.get("ownerEmail", "").strip().lower()
     title = data.get("title", "").strip()
     content = data.get("content", {})
+    is_public = data.get("isPublic", False)
 
     if not owner_email or not title:
         return json_response(400, {
             "message": "Owner email and title are required"
+        })
+
+    if not isinstance(is_public, bool):
+        return json_response(400, {
+            "message": "isPublic must be true or false"
         })
 
     if not isinstance(content, dict):
@@ -219,7 +225,7 @@ def create_resume(data):
                 "ownerEmail": owner_email,
                 "title": title,
                 "content": content,
-                "isPublic": False,
+                "isPublic": is_public,
                 "views": 0,
                 "createdAt": current_time,
                 "updatedAt": current_time
