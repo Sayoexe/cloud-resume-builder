@@ -627,6 +627,7 @@ def lambda_handler(event, context):
             ("POST", "/resumes/view"): lambda: increment_resume_view(data)
         }
 
+        print("DEBUG ROUTE:", repr(http_method), repr(path))
         handler = routes.get((http_method, path))
 
         if handler:
