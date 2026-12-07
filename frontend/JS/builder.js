@@ -65,6 +65,15 @@ async function saveResume() {
     skills: document.getElementById('skills').value,
     projects: document.getElementById('projects').value,
     education: document.getElementById('education').value,
+    content: {
+      fullName,
+      contact: document.getElementById('contact').value,
+      summary: document.getElementById('summary').value,
+      skills: document.getElementById('skills').value,
+      projects: document.getElementById('projects').value,
+      education: document.getElementById('education').value,
+      template: jobInfo[1]
+    },
     score: Number(document.getElementById('ats-score').innerText) || 0,
     isPublic: document.getElementById('isPublic').checked,
     views: 0
