@@ -3,51 +3,162 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Public Resumes</title>
+  <title>Community | CloudResume</title>
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudresume_theme') || 'light');
+  </script>
   <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
   <nav class="site-nav">
     <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
-    <div class="nav-links">
+    <div class="nav-center">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link active" href="explore.html">Community</a>
       <a class="nav-link" href="dashboard.html">Dashboard</a>
-      <a href="builder.html" class="btn">+ New resume</a>
+    </div>
+    <div class="nav-links">
+      <div class="theme-switcher" role="group" aria-label="Color theme">
+        <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
+        <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
+        <button type="button" class="theme-btn" data-theme-choice="aurora" title="Aurora mode">✦ <span class="theme-label">Aurora</span></button>
+      </div>
+      <a href="builder.html" class="btn btn-sm">+ New resume</a>
     </div>
   </nav>
-  <div class="container">
+
+  <main class="container">
     <div class="page-heading">
       <div class="eyebrow">Community</div>
       <h1 style="margin-top:6px;">Resumes worth exploring</h1>
-      <p class="muted" style="margin-top:8px;">Discover profiles shared by the CloudResume community.</p>
+      <p class="muted" style="margin-top:8px;">Discover public profiles shared by the CloudResume community, filter by role, and inspect full details.</p>
     </div>
+
+    <div class="community-toolbar">
+      <input type="search" id="community-search" placeholder="Search by name, role, or skill (e.g. AWS, Python)..." aria-label="Search public resumes">
+      <select id="community-role-filter" aria-label="Filter by role">
+        <option value="all">All roles</option>
+        <option value="software">Software / Cloud</option>
+        <option value="business">Business / Management</option>
+      </select>
+      <select id="community-sort" aria-label="Sort resumes">
+        <option value="views">Most viewed</option>
+        <option value="score">Highest ATS score</option>
+        <option value="name">Name (A–Z)</option>
+      </select>
+    </div>
+
+    <div class="community-count" id="community-count">Loading community resumes...</div>
     <div class="public-grid" id="public-list"></div>
-    <div id="viewer-modal" class="card viewer-modal" style="display:none;"></div>
+  </main>
+
+  <div id="viewer-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-resume-title">
+    <div id="viewer-modal" class="card viewer-modal"></div>
   </div>
- <script src="JS/app.js"></script>
+
+  <script src="JS/app.js"></script>
   <script>
     let publicResumes = [];
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFilteredResumes() {
+      const query = document.getElementById('community-search').value.trim().toLowerCase();
+      const roleFilter = document.getElementById('community-role-filter').value;
+      const sortBy = document.getElementById('community-sort').value;
+
+      const filtered = publicResumes.filter(r => {
+        const content = r.content || {};
+        const title = (r.title || r.name || '').toLowerCase();
+        const role = (r.role || '').toLowerCase();
+        const owner = (r.owner || r.ownerEmail || '').toLowerCase();
+        const skills = (r.skills || content.skills || '').toLowerCase();
+
+        const matchesQuery = !query ||
+          title.includes(query) ||
+          role.includes(query) ||
+          owner.includes(query) ||
+          skills.includes(query);
+
+        const matchesRole =
+          roleFilter === 'all' ||
+          (roleFilter === 'software' && (role.includes('software') || role.includes('cloud') || role.includes('engineer'))) ||
+          (roleFilter === 'business' && (role.includes('business') || role.includes('management') || role.includes('analyst')));
+
+        return matchesQuery && matchesRole;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'score') return (Number(b.score) || 0) - (Number(a.score) || 0);
+        if (sortBy === 'name') return (a.title || a.name || '').localeCompare(b.title || b.name || '');
+        return (Number(b.views) || 0) - (Number(a.views) || 0);
+      });
+
+      return filtered;
+    }
+
     function drawCards() {
       const list = document.getElementById('public-list');
+      const countEl = document.getElementById('community-count');
+      const items = getFilteredResumes();
+
       if (!publicResumes.length) {
-        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark">C</span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Create a resume and choose public sharing.</p><a class="btn" href="builder.html">Create resume</a></div>`;
+        countEl.textContent = '0 public resumes available';
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark">C</span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Create a resume and choose public sharing to appear here.</p><a class="btn" href="builder.html">Create resume</a></div>`;
         return;
       }
 
-      list.innerHTML = publicResumes.map(r => {
+      countEl.textContent = `Showing ${items.length} of ${publicResumes.length} public resume${publicResumes.length === 1 ? '' : 's'}`;
+
+      if (!items.length) {
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark">C</span><h3>No matching resumes</h3><p class="muted" style="margin:8px 0 16px;">Try clearing your search or changing the role filter.</p><button class="btn btn-outline" onclick="resetCommunityFilters()">Reset filters</button></div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(r => {
         const resumeId = r.resumeId || r.id;
+        const content = r.content || {};
+        const rawSkills = (r.skills || content.skills || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
+        const skillTags = rawSkills.map(s => `<span class="skill-tag">${escapeHtml(s)}</span>`).join('');
+
         return `
-          <div class="card public-card">
-            <div class="public-card-top">
-              <div>
-                <h3>${r.title || r.name || 'Untitled Resume'} — <small>${r.role || 'Role'}</small></h3>
-                <p>By ${r.owner || r.ownerEmail || 'Member'} · ATS ${r.score || 0}/100 · ${r.views || 0} views</p>
+          <article class="card public-card">
+            <div>
+              <div class="public-card-top">
+                <div>
+                  <h3>${escapeHtml(r.title || r.name || 'Untitled Resume')}</h3>
+                  <div class="public-card-role">${escapeHtml(r.role || 'Role')}</div>
+                </div>
+                <span class="badge badge-neutral">ATS ${Number(r.score) || 0}/100</span>
               </div>
+              <p class="public-card-meta">By ${escapeHtml(r.owner || r.ownerEmail || 'Member')}</p>
+              ${skillTags ? `<div class="skill-tags">${skillTags}</div>` : ''}
             </div>
-            <button class="btn btn-outline" onclick="viewResume('${resumeId}')">View resume</button>
-          </div>
+            <div class="public-card-footer">
+              <span class="muted" style="font-size:13px;">${Number(r.views) || 0} ${(Number(r.views) || 0) === 1 ? 'view' : 'views'}</span>
+              <button class="btn btn-outline btn-sm" onclick="viewResume('${escapeHtml(resumeId)}')">View resume</button>
+            </div>
+          </article>
         `;
       }).join('');
+    }
+
+    function resetCommunityFilters() {
+      document.getElementById('community-search').value = '';
+      document.getElementById('community-role-filter').value = 'all';
+      document.getElementById('community-sort').value = 'views';
+      drawCards();
+    }
+
+    function closeViewerModal() {
+      document.getElementById('viewer-modal-backdrop').classList.remove('open');
     }
 
     async function renderPublic() {
@@ -65,37 +176,66 @@
     }
 
     async function viewResume(id) {
-  const r = publicResumes.find(item => String(item.resumeId || item.id) === String(id));
-  if (!r) return;
+      const r = publicResumes.find(item => String(item.resumeId || item.id) === String(id));
+      if (!r) return;
 
-  r.views = (Number(r.views) || 0) + 1;
-  localStorage.setItem('all_resumes', JSON.stringify(publicResumes));
-  drawCards();
+      const content = r.content || {};
+      const backdrop = document.getElementById('viewer-modal-backdrop');
+      const modal = document.getElementById('viewer-modal');
+      const skillsList = (r.skills || content.skills || '').split(',').map(s => s.trim()).filter(Boolean);
 
-  const modal = document.getElementById('viewer-modal');
-  modal.style.display = 'block';
-  modal.innerHTML = `
-    <button class="btn btn-outline" style="float:right;" onclick="this.parentElement.style.display='none'">Close</button>
-    <h2>${r.title || r.name} (${r.role || 'Role'})</h2>
-    <p style="color:#555; margin-bottom:10px;">${r.contact || ''} | Total Views: <b>${r.views}</b></p>
-    <p><b>Summary:</b> ${r.summary || ''}</p>
-    <p style="margin-top:8px;"><b>Skills:</b> ${r.skills || ''}</p>
-    <p style="margin-top:8px;"><b>Projects:</b> ${r.projects || ''}</p>
-    <p style="margin-top:8px;"><b>Education:</b> ${r.education || ''}</p>
-  `;
+      modal.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-resume-title">${escapeHtml(r.title || r.name || 'Untitled Resume')}</h2>
+            <p class="modal-meta">${escapeHtml(r.role || 'Role')} · ${escapeHtml(r.contact || content.contact || 'No contact provided')} · Views: <strong id="resume-view-count">${Number(r.views) || 0}</strong></p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="closeViewerModal()">Close</button>
+        </div>
+        <div class="modal-section">
+          <h4>Summary</h4>
+          <p>${escapeHtml(r.summary || content.summary || 'No summary provided.')}</p>
+        </div>
+        <div class="modal-section">
+          <h4>Skills</h4>
+          ${skillsList.length ? `<div class="skill-tags">${skillsList.map(s => `<span class="skill-tag">${escapeHtml(s)}</span>`).join('')}</div>` : '<p>No skills listed.</p>'}
+        </div>
+        <div class="modal-section">
+          <h4>Projects & Experience</h4>
+          <p>${escapeHtml(r.projects || content.projects || 'No projects listed.')}</p>
+        </div>
+        <div class="modal-section" style="margin-bottom:0;">
+          <h4>Education</h4>
+          <p>${escapeHtml(r.education || content.education || 'No education listed.')}</p>
+        </div>
+      `;
 
-  const payload = {
-    ...r,
-    ownerEmail: r.ownerEmail || r.email || 'community@cloudresume.com',
-    title: r.title || r.name || 'Untitled Resume'
-  };
+      backdrop.classList.add('open');
 
-  try {
-    await apiRequest('/resumes', 'POST', payload);
-  } catch (err) {
-    console.warn('Could not sync view count to backend:', err.message);
-  }
-}
+      try {
+        await apiRequest('/resumes/view', 'POST', {
+          resumeId: r.resumeId || r.id
+        });
+        r.views = (Number(r.views) || 0) + 1;
+        const viewCountEl = modal.querySelector('#resume-view-count');
+        if (viewCountEl) viewCountEl.textContent = r.views;
+        localStorage.setItem('all_resumes', JSON.stringify(publicResumes));
+        drawCards();
+      } catch (err) {
+        console.warn('Could not update resume view count:', err.message);
+      }
+    }
+
+    document.getElementById('community-search').addEventListener('input', drawCards);
+    document.getElementById('community-role-filter').addEventListener('change', drawCards);
+    document.getElementById('community-sort').addEventListener('change', drawCards);
+    document.getElementById('viewer-modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'viewer-modal-backdrop') closeViewerModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeViewerModal();
+    });
+
     renderPublic();
   </script>
 </body>

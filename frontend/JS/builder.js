@@ -36,7 +36,7 @@ function calculateATS(name, contact, summary, skills, projects, education) {
   document.getElementById('ats-score').innerText = score;
   document.getElementById('ats-tip').innerText = tips.length ? "Tip: " + tips[0] : "Great job! Your resume is ATS-ready.";
   document.getElementById('score-ring').style.background =
-    `conic-gradient(var(--primary) ${score}%, #eceef5 ${score}%)`;
+    `conic-gradient(var(--primary) ${score}%, var(--ring-track) ${score}%)`;
 }
 
 async function saveResume() {
@@ -65,6 +65,15 @@ async function saveResume() {
     skills: document.getElementById('skills').value,
     projects: document.getElementById('projects').value,
     education: document.getElementById('education').value,
+    content: {
+      fullName,
+      contact: document.getElementById('contact').value,
+      summary: document.getElementById('summary').value,
+      skills: document.getElementById('skills').value,
+      projects: document.getElementById('projects').value,
+      education: document.getElementById('education').value,
+      template: jobInfo[1]
+    },
     score: Number(document.getElementById('ats-score').innerText) || 0,
     isPublic: document.getElementById('isPublic').checked,
     views: 0
@@ -72,11 +81,37 @@ async function saveResume() {
 
   try {
     const saved = await apiRequest('/resumes', 'POST', newResume);
+    let visibilityError = null;
+
+    if (newResume.isPublic) {
+      try {
+        const resumeId = saved.resumeId || (saved.resume && saved.resume.resumeId);
+        if (!resumeId) {
+          throw new Error("The server did not return the saved resume ID.");
+        }
+
+        await apiRequest('/resumes/visibility', 'PUT', {
+          resumeId,
+          ownerEmail: user.email,
+          isPublic: true
+        });
+      } catch (err) {
+        visibilityError = err;
+      }
+    }
+
     const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
-    resumes.push(saved.resume || newResume);
+    resumes.push(saved.resume || {
+      ...newResume,
+      ...(saved.resumeId ? { id: saved.resumeId, resumeId: saved.resumeId } : {})
+    });
     localStorage.setItem('all_resumes', JSON.stringify(resumes));
 
-    alert("Resume saved to cloud!");
+    if (visibilityError) {
+      alert("Resume saved, but could not share it publicly: " + visibilityError.message);
+    } else {
+      alert("Resume saved to cloud!");
+    }
     window.location.href = 'dashboard.html';
   } catch (err) {
     alert("Failed to save resume: " + err.message);

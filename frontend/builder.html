@@ -3,16 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resume Builder</title>
+  <title>Resume Builder | CloudResume</title>
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudresume_theme') || 'light');
+  </script>
   <link rel="stylesheet" href="CSS/style.css">
   <link id="template-css" rel="stylesheet" href="CSS/tpl-tech.css">
 </head>
 <body>
   <nav class="site-nav">
     <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
-    <div class="nav-links">
+    <div class="nav-center">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="explore.html">Community</a>
       <a class="nav-link" href="dashboard.html">Dashboard</a>
-      <a class="nav-link hide-mobile" href="explore.html">Community</a>
+    </div>
+    <div class="nav-links">
+      <div class="theme-switcher" role="group" aria-label="Color theme">
+        <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
+        <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
+        <button type="button" class="theme-btn" data-theme-choice="aurora" title="Aurora mode">✦ <span class="theme-label">Aurora</span></button>
+      </div>
     </div>
   </nav>
 

@@ -3,30 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Dashboard</title>
+  <title>Dashboard | CloudResume</title>
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudresume_theme') || 'light');
+  </script>
   <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
   <nav class="site-nav">
     <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <div class="nav-center">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="explore.html">Community</a>
+      <a class="nav-link active" href="dashboard.html">Dashboard</a>
+    </div>
     <div class="nav-links">
-      <a href="builder.html" class="btn">+ New resume</a>
-      <a class="nav-link hide-mobile" href="explore.html">Community</a>
-      <a class="nav-link" href="index.html">Logout</a>
+      <div class="theme-switcher" role="group" aria-label="Color theme">
+        <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
+        <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
+        <button type="button" class="theme-btn" data-theme-choice="aurora" title="Aurora mode">✦ <span class="theme-label">Aurora</span></button>
+      </div>
+      <a href="builder.html" class="btn btn-sm">+ New resume</a>
+      <a id="logout-btn" class="nav-link" href="index.html">Logout</a>
     </div>
   </nav>
-  <div class="container">
-    <div class="page-heading">
-      <div class="eyebrow">Your workspace</div>
-      <h1 id="welcome-msg" style="margin-top:6px;">Welcome!</h1>
+
+  <main class="container">
+    <div class="workspace-header">
+      <div>
+        <div class="eyebrow">Your workspace</div>
+        <h1 id="welcome-msg" style="margin-top:6px;">Welcome!</h1>
+      </div>
+      <div class="workspace-actions">
+        <span class="user-pill" id="user-email-pill">Signed in</span>
+        <a href="explore.html" class="btn btn-outline btn-sm">Community</a>
+        <a href="builder.html" class="btn btn-sm">+ New resume</a>
+      </div>
     </div>
+
     <div class="dashboard-grid">
       <div class="card stat-card"><span>Total resumes</span><strong id="resume-count">0</strong></div>
       <div class="card stat-card"><span>Public resumes</span><strong id="public-count">0</strong></div>
       <div class="card stat-card"><span>Total profile views</span><strong id="view-count">0</strong></div>
     </div>
+
+    <div class="section-toolbar">
+      <h2>Your resumes</h2>
+      <div class="toolbar-controls">
+        <div class="filter-tabs" role="tablist" aria-label="Filter resumes by visibility">
+          <button type="button" class="filter-tab active" data-filter="all">All</button>
+          <button type="button" class="filter-tab" data-filter="public">Public</button>
+          <button type="button" class="filter-tab" data-filter="private">Private</button>
+        </div>
+        <input type="search" id="dashboard-search" class="compact-input" placeholder="Filter your resumes..." aria-label="Filter your resumes">
+      </div>
+    </div>
+
     <div class="resume-list" id="my-list"></div>
+  </main>
+
+  <div id="dash-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dash-modal-title">
+    <div id="dash-modal" class="card viewer-modal"></div>
   </div>
+
   <script src="JS/app.js"></script>
   <script>
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
@@ -34,29 +73,131 @@
       window.location.href = 'auth.html';
     } else {
       document.getElementById('welcome-msg').innerText = `Welcome, ${user.name || 'Student'}!`;
+      document.getElementById('user-email-pill').innerText = user.email;
     }
 
-    // Make sure clicking Logout clears both currentUser and cached resumes
-    document.querySelectorAll('a[href="auth.html"], button').forEach(el => {
-      if (el.innerText.trim().toLowerCase() === 'logout') {
-        el.addEventListener('click', () => {
-          localStorage.removeItem('currentUser');
-          localStorage.removeItem('all_resumes');
-        });
-      }
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('all_resumes');
     });
 
     let resumesList = [];
+    let currentFilter = 'all';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function drawDashboardList() {
+      const container = document.getElementById('my-list');
+      const query = document.getElementById('dashboard-search').value.trim().toLowerCase();
+
+      if (!resumesList.length) {
+        container.innerHTML = `<div class="card empty-state"><span class="brand-mark">C</span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="builder.html">Create resume</a></div>`;
+        return;
+      }
+
+      const filtered = resumesList
+        .map((r, originalIndex) => ({ r, originalIndex }))
+        .filter(({ r }) => {
+          if (currentFilter === 'public' && !r.isPublic) return false;
+          if (currentFilter === 'private' && r.isPublic) return false;
+          if (!query) return true;
+          const title = (r.title || r.name || '').toLowerCase();
+          const role = (r.role || '').toLowerCase();
+          return title.includes(query) || role.includes(query);
+        });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card empty-state"><span class="brand-mark">C</span><h3>No matching resumes</h3><p class="muted" style="margin:8px 0 16px;">Try switching the visibility tab or clearing your search.</p><button class="btn btn-outline" onclick="resetDashboardFilters()">Reset filters</button></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ r, originalIndex }) => `
+        <article class="card resume-row">
+          <div class="resume-row-info">
+            <div class="resume-title-row">
+              <h3>${escapeHtml(r.title || r.name || 'Untitled Resume')}</h3>
+              <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span>
+            </div>
+            <div class="resume-meta">
+              <span>${escapeHtml(r.role || 'Role')}</span>
+              <span>·</span>
+              <span>ATS <strong>${Number(r.score) || 0}/100</strong></span>
+              <span>·</span>
+              <span>${Number(r.views) || 0} ${(Number(r.views) || 0) === 1 ? 'view' : 'views'}</span>
+            </div>
+          </div>
+          <div class="resume-actions">
+            <button class="btn btn-outline btn-sm" onclick="previewMyResume(${originalIndex})">Preview</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleVisibility(${originalIndex})">
+              Switch to ${r.isPublic ? 'Private' : 'Public'}
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function resetDashboardFilters() {
+      currentFilter = 'all';
+      document.getElementById('dashboard-search').value = '';
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.getAttribute('data-filter') === 'all');
+      });
+      drawDashboardList();
+    }
+
+    function closeDashModal() {
+      document.getElementById('dash-modal-backdrop').classList.remove('open');
+    }
+
+    function previewMyResume(index) {
+      const r = resumesList[index];
+      if (!r) return;
+      const content = r.content || {};
+      const skillsList = (r.skills || content.skills || '').split(',').map(s => s.trim()).filter(Boolean);
+      const modal = document.getElementById('dash-modal');
+
+      modal.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <h2 id="dash-modal-title">${escapeHtml(r.title || r.name || 'Untitled Resume')}</h2>
+            <p class="modal-meta">${escapeHtml(r.role || 'Role')} · ${escapeHtml(r.contact || content.contact || 'No contact provided')} · ATS ${Number(r.score) || 0}/100 · ${Number(r.views) || 0} views</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="closeDashModal()">Close</button>
+        </div>
+        <div class="modal-section">
+          <h4>Summary</h4>
+          <p>${escapeHtml(r.summary || content.summary || 'No summary provided.')}</p>
+        </div>
+        <div class="modal-section">
+          <h4>Skills</h4>
+          ${skillsList.length ? `<div class="skill-tags">${skillsList.map(s => `<span class="skill-tag">${escapeHtml(s)}</span>`).join('')}</div>` : '<p>No skills listed.</p>'}
+        </div>
+        <div class="modal-section">
+          <h4>Projects & Experience</h4>
+          <p>${escapeHtml(r.projects || content.projects || 'No projects listed.')}</p>
+        </div>
+        <div class="modal-section" style="margin-bottom:0;">
+          <h4>Education</h4>
+          <p>${escapeHtml(r.education || content.education || 'No education listed.')}</p>
+        </div>
+      `;
+      document.getElementById('dash-modal-backdrop').classList.add('open');
+    }
 
     async function render() {
-      const container = document.getElementById('my-list');
       try {
         const data = await apiRequest(
           `/resumes/my?ownerEmail=${encodeURIComponent(user.email)}`,
           'GET'
         );
         const rawList = Array.isArray(data) ? data : (data.resumes || []);
-        // Strictly filter to only the logged-in user's email
         resumesList = rawList.filter(r =>
           (r.ownerEmail || r.email || '').toLowerCase() === user.email.toLowerCase()
         );
@@ -70,22 +211,7 @@
       document.getElementById('public-count').innerText = resumesList.filter(r => r.isPublic).length;
       document.getElementById('view-count').innerText = resumesList.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
 
-      if (!resumesList.length) {
-        container.innerHTML = `<div class="card empty-state"><span class="brand-mark">C</span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="builder.html">Create resume</a></div>`;
-        return;
-      }
-
-      container.innerHTML = resumesList.map((r, i) => `
-        <div class="card resume-row">
-          <div>
-            <h3>${r.title || r.name || 'Untitled Resume'} <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span></h3>
-            <p class="resume-meta">${r.role || 'Role'} · ATS <b>${r.score || 0}/100</b> · ${r.views || 0} views</p>
-          </div>
-          <button class="btn btn-outline" onclick="toggleVisibility(${i})">
-            Switch to ${r.isPublic ? 'Private' : 'Public'}
-          </button>
-        </div>
-      `).join('');
+      drawDashboardList();
     }
 
     async function toggleVisibility(index) {
@@ -108,6 +234,22 @@
         alert('Could not update visibility: ' + err.message);
       }
     }
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentFilter = tab.getAttribute('data-filter');
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        drawDashboardList();
+      });
+    });
+    document.getElementById('dashboard-search').addEventListener('input', drawDashboardList);
+    document.getElementById('dash-modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'dash-modal-backdrop') closeDashModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDashModal();
+    });
 
     render();
   </script>

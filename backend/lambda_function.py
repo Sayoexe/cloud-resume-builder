@@ -197,10 +197,16 @@ def create_resume(data):
     owner_email = data.get("ownerEmail", "").strip().lower()
     title = data.get("title", "").strip()
     content = data.get("content", {})
+    is_public = data.get("isPublic", False)
 
     if not owner_email or not title:
         return json_response(400, {
             "message": "Owner email and title are required"
+        })
+
+    if not isinstance(is_public, bool):
+        return json_response(400, {
+            "message": "isPublic must be true or false"
         })
 
     if not isinstance(content, dict):
@@ -208,22 +214,41 @@ def create_resume(data):
             "message": "Resume content must be an object"
         })
 
+    content_fields = (
+        "fullName",
+        "contact",
+        "summary",
+        "skills",
+        "projects",
+        "education",
+        "template"
+    )
+    content = {
+        **{field: data[field] for field in content_fields if field in data},
+        **content
+    }
+
     try:
 
         resume_id = str(uuid.uuid4())
         current_time = datetime.now(timezone.utc).isoformat()
+        item = {
+            "resumeId": resume_id,
+            "ownerEmail": owner_email,
+            "title": title,
+            "content": content,
+            "isPublic": is_public,
+            "views": 0,
+            "createdAt": current_time,
+            "updatedAt": current_time
+        }
+
+        for field in ("owner", "role", "score"):
+            if field in data:
+                item[field] = data[field]
 
         resumes_table.put_item(
-            Item={
-                "resumeId": resume_id,
-                "ownerEmail": owner_email,
-                "title": title,
-                "content": content,
-                "isPublic": False,
-                "views": 0,
-                "createdAt": current_time,
-                "updatedAt": current_time
-            },
+            Item=item,
             ConditionExpression="attribute_not_exists(resumeId)"
         )
 
