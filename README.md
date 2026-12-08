@@ -1,2 +1,2 @@
-# cloud-resume-builder
-Build and customize your own resume
+# CloudFolio
+Build and customize your professional resume portfolio.

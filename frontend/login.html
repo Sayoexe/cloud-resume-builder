@@ -3,15 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log in | CloudResume</title>
+  <title>Log in | CloudFolio</title>
+  <meta name="application-name" content="CloudFolio">
+  <meta property="og:site_name" content="CloudFolio">
+  <meta name="theme-color" content="#10141b">
+  <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
   <script>
-    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudresume_theme') || 'light');
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme') || 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
   <nav class="site-nav">
-    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <a class="nav-brand" href="index.html" aria-label="CloudFolio home">
+      <svg class="brand-logo" viewBox="0 0 160 40" aria-hidden="true">
+        <g transform="translate(2 0)" fill="none" stroke="var(--primary-color)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+          <path d="M8.2 18.1a5.2 5.2 0 0 1 5.2-5.2h.5a6.8 6.8 0 0 1 12.9-1.6 4.9 4.9 0 0 1 2.4 9.5H13.4a5.2 5.2 0 0 1-5.2-2.7Z"/>
+          <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
+          <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
+        </g>
+        <text x="49" y="26" fill="var(--text-main)" font-family="Manrope, Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
+      </svg>
+    </a>
     <div class="nav-center">
       <a class="nav-link" href="index.html">Home</a>
       <a class="nav-link" href="explore.html">Community</a>
@@ -36,7 +49,7 @@
       <input id="user-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
       <button class="btn auth-submit" type="submit">Log in <span>→</span></button>
       <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
-      <p class="auth-switch">New to CloudResume? <a href="register.html">Create an account</a></p>
+      <p class="auth-switch">New to CloudFolio? <a href="register.html">Create an account</a></p>
     </form>
   </main>
   <script src="JS/app.js"></script>

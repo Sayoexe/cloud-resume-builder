@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40">
+  <g transform="translate(2 0)" fill="none" stroke="var(--primary-color, #d0b16a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M8.2 18.1a5.2 5.2 0 0 1 5.2-5.2h.5a6.8 6.8 0 0 1 12.9-1.6 4.9 4.9 0 0 1 2.4 9.5H13.4a5.2 5.2 0 0 1-5.2-2.7Z"/>
+    <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg, #1a2029)"/>
+    <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color, #e1a34b)"/>
+  </g>
+  <text x="49" y="26" fill="var(--text-main, #f3efe5)" font-family="Manrope, Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
+</svg>

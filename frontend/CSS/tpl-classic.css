@@ -1,4 +1,4 @@
-#resume-preview { border: 0; border-top: 5px solid #242936; padding: 38px; background: white; font-family: Georgia, serif; }
+#resume-preview { border: 0; border-top: 5px solid var(--primary-color); padding: 38px; background: var(--paper-bg); font-family: Georgia, serif; }
 #resume-preview h1 { text-align: center; font-size: 32px; letter-spacing: 0.03em; }
-#resume-preview .role, #resume-preview .contact { text-align: center; color: #667085; }
-#resume-preview h3 { border-bottom: 1px solid #dfe3ea; padding-bottom: 6px; margin: 22px 0 9px; font-size: 14px; }
+#resume-preview .role, #resume-preview .contact { text-align: center; color: var(--paper-muted); }
+#resume-preview h3 { border-bottom: 1px solid var(--paper-border); padding-bottom: 6px; margin: 22px 0 9px; font-size: 14px; }

@@ -3,15 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CloudResume Builder</title>
+  <title>CloudFolio | Resume Builder</title>
+  <meta name="application-name" content="CloudFolio">
+  <meta property="og:site_name" content="CloudFolio">
+  <meta name="theme-color" content="#10141b">
+  <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
   <script>
-    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudresume_theme') || 'light');
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme') || 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
   <nav class="site-nav">
-    <a class="nav-brand" href="index.html"><span class="brand-mark">C</span> CloudResume</a>
+    <a class="nav-brand" href="index.html" aria-label="CloudFolio home">
+      <svg class="brand-logo" viewBox="0 0 160 40" aria-hidden="true">
+        <g transform="translate(2 0)" fill="none" stroke="var(--primary-color)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+          <path d="M8.2 18.1a5.2 5.2 0 0 1 5.2-5.2h.5a6.8 6.8 0 0 1 12.9-1.6 4.9 4.9 0 0 1 2.4 9.5H13.4a5.2 5.2 0 0 1-5.2-2.7Z"/>
+          <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
+          <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
+        </g>
+        <text x="49" y="26" fill="var(--text-main)" font-family="Manrope, Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
+      </svg>
+    </a>
     <div class="nav-center">
       <a class="nav-link active" href="index.html">Home</a>
       <a class="nav-link" href="explore.html">Community</a>
@@ -42,7 +55,7 @@
           <span><strong>Live</strong> ATS analysis</span>
           <span><strong>Instant</strong> PDF export</span>
         </div>
-        <div class="visitor-chip"><span class="dot">●</span> <strong id="global-visitors">0</strong> visitors on CloudResume</div>
+        <div class="visitor-chip"><span class="dot">●</span> <strong id="global-visitors">0</strong> visitors on CloudFolio</div>
       </div>
 
       <div class="hero-art" aria-label="Resume builder preview">
@@ -148,7 +161,7 @@
   </div>
 
   <footer class="site-footer">
-    <span>© CloudResume — Organized resume workspace</span>
+    <span>© CloudFolio — Your professional resume workspace</span>
     <div class="footer-links">
       <a href="index.html">Home</a>
       <a href="explore.html">Community</a>
@@ -172,7 +185,7 @@
       const countEl = document.getElementById('home-public-count');
       if (!homePublicResumes.length) {
         countEl.textContent = '0 public resumes available';
-        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark">C</span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Publish a resume as public to showcase it here for everyone.</p><a class="btn" href="builder.html">Create resume</a></div>`;
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark" aria-hidden="true"></span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Publish a resume as public to showcase it here for everyone.</p><a class="btn" href="builder.html">Create resume</a></div>`;
         return;
       }
       countEl.textContent = `Showing ${homePublicResumes.length} public resume${homePublicResumes.length === 1 ? '' : 's'} — visible without logging in`;

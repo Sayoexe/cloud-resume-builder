@@ -24,20 +24,38 @@ async function apiRequest(endpoint, method = "GET", body = null) {
 }
 
 /* =========================================================
-   Theme System: Light, Dark, and Aurora modes
+   Theme System: Midnight Gold, Light, and Aurora modes
    ========================================================= */
-const THEME_STORAGE_KEY = "cloudresume_theme";
+const THEME_STORAGE_KEY = "cloudfolio_theme";
+const LEGACY_THEME_STORAGE_KEY = "cloudresume_theme";
 const VALID_THEMES = ["light", "dark", "aurora"];
 
 function getSavedTheme() {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
-  return VALID_THEMES.includes(saved) ? saved : "light";
+  if (VALID_THEMES.includes(saved)) return saved;
+
+  const legacySaved = localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+  localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+  if (VALID_THEMES.includes(legacySaved)) {
+    localStorage.setItem(THEME_STORAGE_KEY, legacySaved);
+    return legacySaved;
+  }
+  return "dark";
 }
 
 function applyTheme(theme) {
-  const nextTheme = VALID_THEMES.includes(theme) ? theme : "light";
+  const nextTheme = VALID_THEMES.includes(theme) ? theme : "dark";
   document.documentElement.setAttribute("data-theme", nextTheme);
   localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.setAttribute(
+      "content",
+      getComputedStyle(document.documentElement).getPropertyValue("--bg-color").trim()
+    );
+  }
 
   document.querySelectorAll(".theme-btn[data-theme-choice]").forEach((btn) => {
     const isActive = btn.getAttribute("data-theme-choice") === nextTheme;
