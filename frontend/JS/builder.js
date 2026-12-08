@@ -267,7 +267,43 @@ document.getElementById("resumeTemplate").addEventListener("change", (event) => 
 saveButton.addEventListener("click", saveResume);
 document.getElementById("download-pdf-btn").addEventListener("click", () => {
   updateResume();
+  const fields = getFieldValues();
+  if (!Object.values(fields).some(Boolean)) {
+    showBuilderMessage("Add your resume details first, or click Load example to preview PDF export.", "error");
+    return;
+  }
+  const originalTitle = document.title;
+  document.title = `${fields.fullName || "Resume"} - CloudFolio Resume`;
   window.print();
+  setTimeout(() => {
+    document.title = originalTitle;
+  }, 300);
 });
+
+const loadExampleButton = document.getElementById("load-example-btn");
+if (loadExampleButton) {
+  loadExampleButton.addEventListener("click", () => {
+    const exampleValues = {
+      fullName: "Aarav Mehta",
+      contact: "aarav.mehta@example.com · +91 98204 51120 · Bengaluru · linkedin.com/in/aaravmehta",
+      summary:
+        "Cloud architect with 7+ years designing resilient multi-region AWS systems, automated CI/CD pipelines, and cost-efficient serverless platforms.",
+      experience:
+        "Lead Cloud Architect · Horizon FinTech (2023 – Present)\n• Architected active-active AWS ECS & Lambda microservices, cutting p99 latency by 41%.\n• Reduced monthly cloud spend by $28K through reserved capacity and S3 lifecycle tiers.",
+      education: "B.Tech in Computer Science · NIT Surathkal (2016 – 2020)",
+      skills: "AWS, Terraform, Kubernetes, Node.js, Python, DynamoDB, Docker, CI/CD",
+      projects: "CloudFolio Multi-Region Engine — Designed S3 + CloudFront edge routing with automated failover.",
+      certifications: "AWS Solutions Architect – Professional\nCertified Kubernetes Administrator (CKA)",
+      achievements: "Winner, Cloud Native Summit Hackathon 2024",
+      languages: "English (Fluent), Hindi (Native)"
+    };
+    Object.entries(exampleValues).forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = value;
+    });
+    updateResume();
+    showBuilderMessage("Example resume loaded. Switch templates or click Download PDF anytime.", "success");
+  });
+}
 
 loadResumeForEditing();

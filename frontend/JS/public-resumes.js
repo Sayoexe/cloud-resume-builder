@@ -203,9 +203,8 @@ function initPublicFeedbackForm(modal) {
         comment
       });
       form.reset();
-      message.textContent = "Thank you. Your feedback was submitted.";
-      message.className = "feedback-message success";
-      showToast("Feedback submitted successfully.", "success");
+      closeViewerModal();
+      showToast("Feedback submitted!", "success");
     } catch (error) {
       const resumeIsPrivate = error.status === 403;
       message.textContent = resumeIsPrivate

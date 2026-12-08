@@ -13,6 +13,10 @@
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
+  <link rel="stylesheet" href="CSS/tpl-tech.css">
+  <link rel="stylesheet" href="CSS/tpl-classic.css">
+  <link rel="stylesheet" href="CSS/tpl-creative.css">
+  <link rel="stylesheet" href="CSS/tpl-minimal.css">
   <script defer src="JS/navbar.js"></script>
 </head>
 <body>
@@ -129,46 +133,46 @@
       <div class="templates-grid">
         <article class="card template-card">
           <div>
-            <span class="badge badge-neutral">Modern Professional</span>
-            <h3 style="margin-top:12px;">Contemporary and balanced</h3>
-            <p>Clear section hierarchy and considered spacing for corporate roles, graduates, and technology professionals.</p>
+            <span class="badge badge-neutral">Modern Executive</span>
+            <h3 style="margin-top:12px;">Maroon &amp; gold two-column split</h3>
+            <p>Full-width executive banner paired with a balanced two-column grid for technology, product, and leadership roles.</p>
           </div>
           <div class="template-meta">
-            <span class="muted">Preview before choosing</span>
-            <a href="templates.html" class="btn btn-sm">View template</a>
+            <span class="muted">Live demo + PDF export</span>
+            <button type="button" class="btn btn-sm" data-preview-template="modern">Preview demo</button>
           </div>
         </article>
         <article class="card template-card">
           <div>
-            <span class="badge badge-neutral">Classic Professional</span>
-            <h3 style="margin-top:12px;">Formal and traditional</h3>
-            <p>Serif typography and restrained color for administrative and established corporate careers.</p>
+            <span class="badge badge-neutral">Classic Heritage</span>
+            <h3 style="margin-top:12px;">Formal editorial serif</h3>
+            <p>Centered Georgia serif typography with double gold rules for finance, law, academia, and established careers.</p>
           </div>
           <div class="template-meta">
-            <span class="muted">Preview before choosing</span>
-            <a href="templates.html" class="btn btn-sm">View template</a>
+            <span class="muted">Live demo + PDF export</span>
+            <button type="button" class="btn btn-sm" data-preview-template="classic">Preview demo</button>
           </div>
         </article>
         <article class="card template-card">
           <div>
-            <span class="badge badge-neutral">Creative Portfolio</span>
-            <h3 style="margin-top:12px;">Expressive and distinctive</h3>
-            <p>Subtle color accents and confident typography for designers, writers, and creative professionals.</p>
+            <span class="badge badge-neutral">Creative Studio</span>
+            <h3 style="margin-top:12px;">Bold spine &amp; gold timeline</h3>
+            <p>Deep maroon spine, warm editorial header, and timeline accents for designers, writers, and brand builders.</p>
           </div>
           <div class="template-meta">
-            <span class="muted">Preview before choosing</span>
-            <a href="templates.html" class="btn btn-sm">View template</a>
+            <span class="muted">Live demo + PDF export</span>
+            <button type="button" class="btn btn-sm" data-preview-template="creative">Preview demo</button>
           </div>
         </article>
         <article class="card template-card">
           <div>
             <span class="badge badge-neutral">Elegant Minimal</span>
-            <h3 style="margin-top:12px;">Quiet and versatile</h3>
-            <p>Plenty of whitespace and fine section dividers for a clean, professional presentation.</p>
+            <h3 style="margin-top:12px;">Architectural Swiss grid</h3>
+            <p>Two-column Swiss rows with generous whitespace and crisp hairline dividers for a clean, timeless presentation.</p>
           </div>
           <div class="template-meta">
-            <span class="muted">Preview before choosing</span>
-            <a href="templates.html" class="btn btn-sm">View template</a>
+            <span class="muted">Live demo + PDF export</span>
+            <button type="button" class="btn btn-sm" data-preview-template="minimal">Preview demo</button>
           </div>
         </article>
       </div>
@@ -191,6 +195,24 @@
     <div id="viewer-modal" class="card viewer-modal"></div>
   </div>
 
+  <div class="modal-backdrop" id="template-preview-modal" role="dialog" aria-modal="true" aria-labelledby="template-preview-title">
+    <div class="card template-preview-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="template-preview-title"></h2>
+          <p class="modal-meta" id="template-preview-description"></p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" data-close-template-preview>Close</button>
+      </div>
+      <div id="template-preview-content"></div>
+      <div class="template-choice-actions">
+        <button class="btn btn-outline" type="button" data-close-template-preview>Close preview</button>
+        <button class="btn btn-outline" type="button" id="preview-download-pdf">Download Sample PDF</button>
+        <button class="btn" type="button" id="preview-select-template">Use This Template</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <span>© CloudFolio — Your professional resume workspace</span>
     <div class="footer-links">
@@ -203,6 +225,7 @@
 
   <script src="JS/app.js"></script>
   <script src="JS/public-resumes.js"></script>
+  <script src="JS/templates.js"></script>
   <script type="module" src="JS/home-motion.js"></script>
   <script>
     // Temporary local visitor counter (will connect to DynamoDB in Phase 3)
