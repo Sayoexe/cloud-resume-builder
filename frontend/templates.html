@@ -13,31 +13,10 @@
     document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
+  <script defer src="JS/navbar.js"></script>
 </head>
 <body>
-  <nav class="site-nav">
-    <a class="nav-brand" href="index.html" aria-label="CloudFolio home">
-      <svg class="brand-logo" viewBox="0 0 160 40" aria-hidden="true">
-        <g transform="translate(2 0)" fill="none" stroke="var(--primary-color)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-          <path d="M8.2 18.1a5.2 5.2 0 0 1 5.2-5.2h.5a6.8 6.8 0 0 1 12.9-1.6 4.9 4.9 0 0 1 2.4 9.5H13.4a5.2 5.2 0 0 1-5.2-2.7Z"/>
-          <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
-          <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
-        </g>
-        <text x="49" y="26" fill="var(--text-main)" font-family="Manrope, Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
-      </svg>
-    </a>
-    <div class="nav-center">
-      <a class="nav-link" href="index.html">Home</a>
-      <a class="nav-link" href="explore.html">Community</a>
-      <a class="nav-link" href="dashboard.html">Dashboard</a>
-    </div>
-    <div class="nav-links">
-      <div class="theme-switcher" role="group" aria-label="Color theme">
-        <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
-        <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
-      </div>
-    </div>
-  </nav>
+  <div id="site-nav-root"></div>
 
   <main class="container template-gallery-page">
     <header class="page-heading">
