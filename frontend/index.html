@@ -45,21 +45,21 @@
       <div class="hero-copy">
         <div class="eyebrow">The modern resume workspace</div>
         <h1>Turn your experience into <span>your next opportunity.</span></h1>
-        <p>Build a polished, ATS-friendly resume with role-specific templates, live feedback, and a one-click way to share it with the community.</p>
+        <p>Build a polished resume with professional templates, helpful community feedback, and a simple way to share your work.</p>
         <div class="hero-actions">
           <a href="auth.html" class="btn">Build my resume <span>→</span></a>
           <a href="explore.html" class="btn btn-outline">Explore community</a>
         </div>
         <div class="hero-proof">
           <span><strong>Role-ready</strong> templates</span>
-          <span><strong>Live</strong> ATS analysis</span>
+          <span><strong>Thoughtful</strong> resume templates</span>
           <span><strong>Instant</strong> PDF export</span>
         </div>
         <div class="visitor-chip"><span class="dot">●</span> <strong id="global-visitors">0</strong> visitors on CloudFolio</div>
       </div>
 
       <div class="hero-art" aria-label="Resume builder preview">
-        <div class="floating-stat score"><strong>92/100</strong>ATS score</div>
+        <div class="floating-stat templates"><strong>4</strong>professional designs</div>
         <div class="resume-window">
           <div class="skeleton-name"></div>
           <div class="skeleton-role"></div>
@@ -98,8 +98,8 @@
         </article>
         <article class="card feature-card">
           <div class="feature-step">02</div>
-          <h3>Track live ATS score</h3>
-          <p>Get instant feedback on contact links, skills density, and measurable project outcomes as you type.</p>
+          <h3>Polish your details</h3>
+          <p>Organize your experience, projects, education, and skills in one easy-to-edit resume.</p>
         </article>
         <article class="card feature-card">
           <div class="feature-step">03</div>
@@ -215,7 +215,14 @@
     }
 
     async function viewResume(id) {
+      homePublicResumes = await fetchPublicResumes();
+      drawHomePublicResumes();
       const r = homePublicResumes.find(item => String(item.resumeId || item.id) === String(id));
+      if (!r) {
+        closeViewerModal();
+        showToast('This resume is no longer public.', 'error');
+        return;
+      }
       await openPublicResumeModal(r, homePublicResumes, drawHomePublicResumes);
     }
 

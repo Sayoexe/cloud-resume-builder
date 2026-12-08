@@ -10,6 +10,13 @@ async function apiRequest(endpoint, method = "GET", body = null) {
     }
   };
 
+  if (endpoint.startsWith("/resumes/feedback")) {
+    const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+    if (currentUser && typeof currentUser.sessionToken === "string") {
+      options.headers.Authorization = `Bearer ${currentUser.sessionToken}`;
+    }
+  }
+
   if (body) {
     options.body = JSON.stringify(body);
   }
@@ -18,9 +25,36 @@ async function apiRequest(endpoint, method = "GET", body = null) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.error || data.message || "Request failed");
+    const error = new Error(data.error || data.message || "Request failed");
+    error.status = response.status;
+    throw error;
   }
   return data;
+}
+
+function showToast(message, type = "success", duration = 4000) {
+  let region = document.getElementById("app-toast-region");
+  if (!region) {
+    region = document.createElement("div");
+    region.id = "app-toast-region";
+    region.className = "toast-region";
+    region.setAttribute("aria-live", "polite");
+    region.setAttribute("aria-relevant", "additions");
+    document.body.appendChild(region);
+  }
+
+  const toast = document.createElement("div");
+  const variant = type === "error" ? "error" : "success";
+  toast.className = `app-toast app-toast-${variant}`;
+  toast.setAttribute("role", variant === "error" ? "alert" : "status");
+  toast.textContent = String(message);
+  region.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("is-visible"));
+
+  window.setTimeout(() => {
+    toast.classList.remove("is-visible");
+    window.setTimeout(() => toast.remove(), 220);
+  }, duration);
 }
 
 /* =========================================================

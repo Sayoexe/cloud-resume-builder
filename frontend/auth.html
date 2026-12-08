@@ -57,8 +57,8 @@
     const passwordEl = document.getElementById('userPassword') || document.getElementById('password') || document.querySelector('input[type="password"]');
     const password = passwordEl ? passwordEl.value.trim() : "";
 
-    if (!email) return alert("Please enter an email!");
-    if (!password) return alert("Please enter a password!");
+    if (!email) return showToast("Please enter an email.", "error");
+    if (!password) return showToast("Please enter a password.", "error");
 
     // Wipe any previous user's cached session and resumes first
     localStorage.removeItem('currentUser');
@@ -78,11 +78,15 @@
         }
       }
 
-      const userObj = result.user || { name, email };
+      const userObj = result.user || {
+        name: result.name || name,
+        email: result.email || email,
+        sessionToken: result.sessionToken
+      };
       localStorage.setItem('currentUser', JSON.stringify(userObj));
       window.location.href = 'dashboard.html';
     } catch (err) {
-      alert("Authentication failed: " + err.message);
+      showToast("Authentication failed: " + err.message, "error");
     }
   }
 </script>

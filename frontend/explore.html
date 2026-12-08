@@ -56,7 +56,6 @@
       </select>
       <select id="community-sort" aria-label="Sort resumes">
         <option value="views">Most viewed</option>
-        <option value="score">Highest ATS score</option>
         <option value="name">Name (A–Z)</option>
       </select>
     </div>
@@ -101,7 +100,6 @@
       });
 
       filtered.sort((a, b) => {
-        if (sortBy === 'score') return (Number(b.score) || 0) - (Number(a.score) || 0);
         if (sortBy === 'name') {
           const titleA = (a.title || a.name || '').trim().toLowerCase();
           const titleB = (b.title || b.name || '').trim().toLowerCase();
@@ -147,7 +145,14 @@
     }
 
     async function viewResume(id) {
+      publicResumes = await fetchPublicResumes();
+      drawCards();
       const r = publicResumes.find(item => String(item.resumeId || item.id) === String(id));
+      if (!r) {
+        closeViewerModal();
+        showToast('This resume is no longer public.', 'error');
+        return;
+      }
       await openPublicResumeModal(r, publicResumes, drawCards);
     }
 

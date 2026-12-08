@@ -72,7 +72,8 @@
         });
         localStorage.setItem('currentUser', JSON.stringify({
           name: user.name,
-          email: user.email
+          email: user.email,
+          sessionToken: user.sessionToken
         }));
         window.location.href = 'dashboard.html';
       } catch (error) {

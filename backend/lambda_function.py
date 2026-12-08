@@ -1,9 +1,13 @@
+import base64
+import hmac
 import boto3
 import hashlib
 import secrets
 import json
 import uuid
 import traceback
+import time
+import unicodedata
 
 from decimal import Decimal
 from datetime import datetime, timezone
@@ -25,6 +29,11 @@ users_table = dynamodb.Table("Users")
 resumes_table = dynamodb.Table("Resumes")
 
 HASH_ITERATIONS = 600000
+SESSION_TTL_SECONDS = 12 * 60 * 60
+MAX_FEEDBACK_PER_RESUME = 100
+MAX_FEEDBACK_NAME_LENGTH = 80
+MAX_FEEDBACK_COMMENT_LENGTH = 2000
+MAX_RESUME_ITEM_JSON_BYTES = 350 * 1024
 
 
 # ==========================================
@@ -49,8 +58,9 @@ def json_response(status_code, data):
         "statusCode": status_code,
         "headers": {
             "Content-Type": "application/json",
+            "Cache-Control": "no-store",
             "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Headers": "Content-Type,x-api-key",
+            "Access-Control-Allow-Headers": "Content-Type,x-api-key,Authorization",
             "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
         },
         "body": json.dumps(data, cls=DecimalEncoder)
@@ -71,6 +81,96 @@ def hash_password(password, salt):
     )
 
     return password_hash.hex()
+
+
+def create_session_token(email, password_hash):
+
+    claims = {
+        "email": email,
+        "exp": int(time.time()) + SESSION_TTL_SECONDS
+    }
+    encoded_claims = base64.urlsafe_b64encode(
+        json.dumps(claims, separators=(",", ":")).encode("utf-8")
+    ).rstrip(b"=").decode("ascii")
+    signature = hmac.new(
+        bytes.fromhex(password_hash),
+        encoded_claims.encode("ascii"),
+        hashlib.sha256
+    ).digest()
+    encoded_signature = base64.urlsafe_b64encode(signature).rstrip(b"=").decode("ascii")
+    return encoded_claims + "." + encoded_signature
+
+
+def authenticate_session(headers):
+
+    if not isinstance(headers, dict):
+        return None
+
+    authorization = next(
+        (
+            value for name, value in headers.items()
+            if isinstance(name, str) and name.lower() == "authorization"
+        ),
+        ""
+    )
+    if not isinstance(authorization, str) or not authorization.startswith("Bearer "):
+        return None
+
+    try:
+        encoded_claims, encoded_signature = authorization[7:].split(".", 1)
+        claims_bytes = base64.urlsafe_b64decode(
+            encoded_claims + "=" * (-len(encoded_claims) % 4)
+        )
+        claims = json.loads(claims_bytes)
+        if not isinstance(claims, dict):
+            return None
+        email = claims.get("email")
+        expires_at = claims.get("exp")
+        if (
+            not isinstance(email, str)
+            or not email
+            or type(expires_at) is not int
+            or expires_at <= int(time.time())
+        ):
+            return None
+
+        user_response = users_table.get_item(
+            Key={"email": email.lower()},
+            ConsistentRead=True
+        )
+        user = user_response.get("Item")
+        if not user or not user.get("passwordHash"):
+            return None
+
+        expected_signature = hmac.new(
+            bytes.fromhex(user["passwordHash"]),
+            encoded_claims.encode("ascii"),
+            hashlib.sha256
+        ).digest()
+        provided_signature = base64.urlsafe_b64decode(
+            encoded_signature + "=" * (-len(encoded_signature) % 4)
+        )
+        if not secrets.compare_digest(expected_signature, provided_signature):
+            return None
+        return email.lower()
+    except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+        return None
+
+
+def sanitize_feedback_text(value):
+
+    return "".join(
+        character for character in value
+        if character in "\n\t" or not unicodedata.category(character).startswith("C")
+    ).strip()
+
+
+def resume_without_private_fields(resume):
+
+    return {
+        key: value for key, value in resume.items()
+        if key not in ("score", "feedback")
+    }
 
 
 # ==========================================
@@ -110,7 +210,8 @@ def register_user(data):
         )
 
         return json_response(201, {
-            "message": "Registration successful"
+            "message": "Registration successful",
+            "sessionToken": create_session_token(email, password_hash)
         })
 
     except users_table.meta.client.exceptions.ConditionalCheckFailedException:
@@ -174,7 +275,11 @@ def login_user(data):
         return json_response(200, {
             "message": "Login successful",
             "email": user["email"],
-            "name": user["name"]
+            "name": user["name"],
+            "sessionToken": create_session_token(
+                user["email"],
+                user["passwordHash"]
+            )
         })
 
     except Exception as e:
@@ -243,7 +348,7 @@ def create_resume(data):
             "updatedAt": current_time
         }
 
-        for field in ("owner", "role", "score"):
+        for field in ("owner", "role"):
             if field in data:
                 item[field] = data[field]
 
@@ -301,7 +406,7 @@ def get_my_resumes(data):
         return json_response(200, {
             "message": "Resumes retrieved successfully",
             "count": len(items),
-            "resumes": items
+            "resumes": [resume_without_private_fields(item) for item in items]
         })
 
     except Exception as e:
@@ -332,13 +437,11 @@ def update_resume(data):
     title = data.get("title")
     content = data.get("content")
     role = data.get("role")
-    score = data.get("score")
     has_visibility = "isPublic" in data
     is_public = data.get("isPublic")
 
     if (
-        title is None and content is None and role is None and score is None
-        and not has_visibility
+        title is None and content is None and role is None and not has_visibility
     ):
         return json_response(400, {
             "message": "No resume changes provided"
@@ -361,15 +464,6 @@ def update_resume(data):
     ):
         return json_response(400, {
             "message": "Role must be a non-empty string"
-        })
-
-    if score is not None and (
-        isinstance(score, bool)
-        or not isinstance(score, (int, float))
-        or not 0 <= score <= 100
-    ):
-        return json_response(400, {
-            "message": "Score must be a number between 0 and 100"
         })
 
     if has_visibility and not isinstance(is_public, bool):
@@ -400,12 +494,6 @@ def update_resume(data):
             update_parts.append("#role = :role")
             expression_names["#role"] = "role"
             expression_values[":role"] = role.strip()
-
-        if score is not None:
-
-            update_parts.append("#score = :score")
-            expression_names["#score"] = "score"
-            expression_values[":score"] = score
 
         if has_visibility:
 
@@ -553,7 +641,8 @@ def get_public_resumes():
     try:
 
         response = resumes_table.scan(
-            FilterExpression=Attr("isPublic").eq(True)
+            FilterExpression=Attr("isPublic").eq(True),
+            ConsistentRead=True
         )
 
         items = response.get("Items", [])
@@ -562,7 +651,8 @@ def get_public_resumes():
 
             response = resumes_table.scan(
                 FilterExpression=Attr("isPublic").eq(True),
-                ExclusiveStartKey=response["LastEvaluatedKey"]
+                ExclusiveStartKey=response["LastEvaluatedKey"],
+                ConsistentRead=True
             )
 
             items.extend(response.get("Items", []))
@@ -570,7 +660,7 @@ def get_public_resumes():
         return json_response(200, {
             "message": "Public resumes retrieved successfully",
             "count": len(items),
-            "resumes": items
+            "resumes": [resume_without_private_fields(item) for item in items]
         })
 
     except Exception as e:
@@ -581,6 +671,281 @@ def get_public_resumes():
         return json_response(500, {
             "message": "Unable to retrieve public resumes",
             "error": str(e)
+        })
+
+
+def submit_resume_feedback(data):
+
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Feedback submission must be an object"
+        })
+
+    resume_id = data.get("resumeId")
+    visitor_name = data.get("visitorName", "")
+    comment = data.get("comment")
+    rating = data.get("rating")
+
+    if visitor_name is None:
+        visitor_name = ""
+    if not isinstance(resume_id, str) or not resume_id.strip() or len(resume_id) > 256:
+        return json_response(400, {
+            "message": "A valid resume ID is required"
+        })
+
+    if not isinstance(visitor_name, str):
+        return json_response(400, {
+            "message": "Visitor name must be text"
+        })
+    visitor_name = sanitize_feedback_text(visitor_name)
+    if len(visitor_name) > MAX_FEEDBACK_NAME_LENGTH:
+        return json_response(400, {
+            "message": "Visitor name must be 80 characters or fewer"
+        })
+
+    if not isinstance(comment, str):
+        return json_response(400, {
+            "message": "Written feedback is required"
+        })
+    comment = sanitize_feedback_text(comment)
+    if not comment or len(comment) > MAX_FEEDBACK_COMMENT_LENGTH:
+        return json_response(400, {
+            "message": "Feedback must contain 1 to 2000 characters"
+        })
+
+    if type(rating) is not int or not 1 <= rating <= 5:
+        return json_response(400, {
+            "message": "Rating must be a whole number from 1 to 5"
+        })
+
+    resume_id = resume_id.strip()
+    feedback_entry = {
+        "feedbackId": str(uuid.uuid4()),
+        "visitorName": visitor_name or "Anonymous",
+        "rating": rating,
+        "comment": comment,
+        "createdAt": datetime.now(timezone.utc).isoformat()
+    }
+
+    try:
+        response = resumes_table.get_item(
+            Key={"resumeId": resume_id},
+            ConsistentRead=True
+        )
+        resume = response.get("Item")
+        if not resume:
+            return json_response(404, {
+                "message": "Resume not found"
+            })
+        if resume.get("isPublic") is not True:
+            return json_response(403, {
+                "message": "Feedback is only accepted for public resumes"
+            })
+
+        current_feedback = resume.get("feedback", [])
+        if not isinstance(current_feedback, list):
+            return json_response(409, {
+                "message": "Feedback is temporarily unavailable for this resume"
+            })
+        if len(current_feedback) >= MAX_FEEDBACK_PER_RESUME:
+            return json_response(409, {
+                "message": "This resume has reached its feedback limit"
+            })
+
+        projected_resume = dict(resume)
+        projected_resume["feedback"] = current_feedback + [feedback_entry]
+        estimated_size = len(json.dumps(
+            projected_resume,
+            cls=DecimalEncoder,
+            ensure_ascii=False
+        ).encode("utf-8"))
+        if estimated_size > MAX_RESUME_ITEM_JSON_BYTES:
+            return json_response(409, {
+                "message": "This resume has reached its feedback storage limit"
+            })
+
+        resumes_table.update_item(
+            Key={"resumeId": resume_id},
+            UpdateExpression=(
+                "SET #feedback = list_append("
+                "if_not_exists(#feedback, :empty), :entry)"
+            ),
+            ConditionExpression=(
+                Attr("isPublic").eq(True)
+                & (
+                    Attr("feedback").not_exists()
+                    | Attr("feedback").size().lt(MAX_FEEDBACK_PER_RESUME)
+                )
+            ),
+            ExpressionAttributeNames={
+                "#feedback": "feedback"
+            },
+            ExpressionAttributeValues={
+                ":empty": [],
+                ":entry": [feedback_entry]
+            }
+        )
+
+        return json_response(201, {
+            "message": "Feedback submitted successfully"
+        })
+
+    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
+        latest = resumes_table.get_item(
+            Key={"resumeId": resume_id},
+            ConsistentRead=True
+        ).get("Item")
+        if not latest or latest.get("isPublic") is not True:
+            return json_response(403, {
+                "message": "Feedback is only accepted for public resumes"
+            })
+        if len(latest.get("feedback", [])) >= MAX_FEEDBACK_PER_RESUME:
+            return json_response(409, {
+                "message": "This resume has reached its feedback limit"
+            })
+        return json_response(409, {
+            "message": "Feedback could not be saved. Please try again"
+        })
+
+    except Exception as e:
+        print("Feedback submission error:", str(e))
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to submit feedback"
+        })
+
+
+def get_resume_feedback(data, headers):
+
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Feedback request must be an object"
+        })
+
+    resume_id = data.get("resumeId")
+    if not isinstance(resume_id, str) or not resume_id.strip() or len(resume_id) > 256:
+        return json_response(400, {
+            "message": "Resume ID is required"
+        })
+
+    owner_email = authenticate_session(headers)
+    if not owner_email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
+        response = resumes_table.get_item(
+            Key={"resumeId": resume_id.strip()},
+            ConsistentRead=True
+        )
+        resume = response.get("Item")
+        if not resume or str(resume.get("ownerEmail", "")).lower() != owner_email:
+            return json_response(404, {
+                "message": "Resume not found"
+            })
+
+        feedback = resume.get("feedback", [])
+        if not isinstance(feedback, list):
+            return json_response(500, {
+                "message": "Stored feedback is invalid"
+            })
+        return json_response(200, {
+            "feedback": list(reversed(feedback))
+        })
+
+    except Exception as e:
+        print("Feedback retrieval error:", str(e))
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to retrieve feedback"
+        })
+
+
+def delete_resume_feedback(data, headers):
+
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Feedback deletion must be an object"
+        })
+
+    resume_id = data.get("resumeId")
+    feedback_id = data.get("feedbackId")
+    if (
+        not isinstance(resume_id, str) or not resume_id.strip()
+        or len(resume_id) > 256
+        or not isinstance(feedback_id, str) or not feedback_id.strip()
+        or len(feedback_id) > 128
+    ):
+        return json_response(400, {
+            "message": "Resume ID and feedback ID are required"
+        })
+
+    owner_email = authenticate_session(headers)
+    if not owner_email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
+        response = resumes_table.get_item(
+            Key={"resumeId": resume_id.strip()},
+            ConsistentRead=True
+        )
+        resume = response.get("Item")
+        if not resume or str(resume.get("ownerEmail", "")).lower() != owner_email:
+            return json_response(404, {
+                "message": "Resume not found"
+            })
+
+        feedback = resume.get("feedback", [])
+        if not isinstance(feedback, list):
+            return json_response(500, {
+                "message": "Stored feedback is invalid"
+            })
+        feedback_index = next(
+            (
+                index for index, entry in enumerate(feedback)
+                if isinstance(entry, dict)
+                and entry.get("feedbackId") == feedback_id
+            ),
+            None
+        )
+        if feedback_index is None:
+            return json_response(404, {
+                "message": "Feedback not found"
+            })
+
+        resumes_table.update_item(
+            Key={"resumeId": resume_id.strip()},
+            UpdateExpression=f"REMOVE #feedback[{feedback_index}]",
+            ConditionExpression=(
+                "#ownerEmail = :ownerEmail AND "
+                f"#feedback[{feedback_index}].#feedbackId = :feedbackId"
+            ),
+            ExpressionAttributeNames={
+                "#ownerEmail": "ownerEmail",
+                "#feedback": "feedback",
+                "#feedbackId": "feedbackId"
+            },
+            ExpressionAttributeValues={
+                ":ownerEmail": owner_email,
+                ":feedbackId": feedback_id
+            }
+        )
+        return json_response(200, {
+            "message": "Feedback deleted successfully"
+        })
+
+    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
+        return json_response(409, {
+            "message": "Feedback changed. Refresh and try again"
+        })
+    except Exception as e:
+        print("Feedback deletion error:", str(e))
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to delete feedback"
         })
 
 
@@ -695,6 +1060,15 @@ def lambda_handler(event, context):
             ("DELETE", "/resumes/delete"): lambda: delete_resume(data),
             ("PUT", "/resumes/visibility"): lambda: set_resume_visibility(data),
             ("GET", "/resumes/public"): lambda: get_public_resumes(),
+            ("POST", "/resumes/feedback"): lambda: submit_resume_feedback(data),
+            ("GET", "/resumes/feedback"): lambda: get_resume_feedback(
+                data,
+                event.get("headers") or {}
+            ),
+            ("DELETE", "/resumes/feedback"): lambda: delete_resume_feedback(
+                data,
+                event.get("headers") or {}
+            ),
             ("POST", "/resumes/view"): lambda: increment_resume_view(data)
         }
 
