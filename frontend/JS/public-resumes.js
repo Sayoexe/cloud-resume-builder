@@ -49,7 +49,6 @@ function buildPublicCardHtml(r) {
             <h3>${escapeHtml(r.title || r.name || "Untitled Resume")}</h3>
             <div class="public-card-role">${escapeHtml(r.role || "Role")}</div>
           </div>
-          <span class="badge badge-neutral">ATS ${Number(r.score) || 0}/100</span>
         </div>
         <p class="public-card-meta">By ${escapeHtml(r.owner || r.ownerEmail || "Member")}</p>
         ${skillTags ? `<div class="skill-tags">${skillTags}</div>` : ""}

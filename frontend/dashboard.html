@@ -178,8 +178,6 @@
             <div class="resume-meta">
               <span>${escapeHtml(r.role || 'Role')}</span>
               <span>·</span>
-              <span>ATS <strong>${Number(r.score) || 0}/100</strong></span>
-              <span>·</span>
               <span>${Number(r.views) || 0} ${(Number(r.views) || 0) === 1 ? 'view' : 'views'}</span>
             </div>
           </div>
@@ -219,7 +217,7 @@
         <div class="modal-header">
           <div>
             <h2 id="dash-modal-title">${escapeHtml(r.title || r.name || 'Untitled Resume')}</h2>
-            <p class="modal-meta">${escapeHtml(r.role || 'Role')} · ${escapeHtml(r.contact || content.contact || 'No contact provided')} · ATS ${Number(r.score) || 0}/100 · ${Number(r.views) || 0} views</p>
+            <p class="modal-meta">${escapeHtml(r.role || 'Role')} · ${escapeHtml(r.contact || content.contact || 'No contact provided')} · ${Number(r.views) || 0} views</p>
           </div>
           <button class="btn btn-outline btn-sm" onclick="closeDashModal()">Close</button>
         </div>

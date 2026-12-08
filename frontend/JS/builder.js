@@ -85,31 +85,6 @@ function updateResume() {
   setPreviewText("prev-languages", fields.languages, "section-languages");
   renderSkills(fields.skills);
   document.getElementById("resume-preview-empty").hidden = hasResumeDetails;
-
-  const contact = fields.contact.toLowerCase();
-  const skills = fields.skills.split(",").map((skill) => skill.trim()).filter(Boolean);
-  let score = 0;
-  const tips = [];
-
-  if (fields.fullName && contact.includes("@")) score += 20;
-  else tips.push("Add your name and email address");
-  if (contact.includes("github") || contact.includes("linkedin")) score += 15;
-  else tips.push("Include a LinkedIn or GitHub profile");
-  if (skills.length >= 3) score += 20;
-  else tips.push("Add at least three skills");
-  if (/\d+%|\d+\+|\d+ users|\d+ projects/i.test(fields.projects + " " + fields.experience)) score += 25;
-  else tips.push("Add measurable outcomes to your experience or projects");
-  if (fields.summary.length > 20 && fields.education.length > 5) score += 20;
-  else tips.push("Complete your summary and education");
-
-  document.getElementById("ats-score").textContent = String(score);
-  document.getElementById("ats-tip").textContent = !hasResumeDetails
-    ? "Start typing to analyze your resume..."
-    : tips.length
-      ? `Tip: ${tips[0]}`
-      : "Great job! Your resume is ATS-ready.";
-  document.getElementById("score-ring").style.background =
-    `conic-gradient(var(--primary) ${score}%, var(--ring-track) ${score}%)`;
 }
 
 function showBuilderMessage(message, type) {
@@ -217,7 +192,6 @@ function buildResumePayload() {
     owner: builderUser.name || "Student",
     title: fields.fullName || "Untitled Resume",
     role: document.getElementById("jobProfile").value,
-    score: Number(document.getElementById("ats-score").textContent) || 0,
     isPublic: document.getElementById("isPublic").checked,
     content
   };

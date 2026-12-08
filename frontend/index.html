@@ -45,40 +45,35 @@
       <div class="hero-copy">
         <div class="eyebrow">The modern resume workspace</div>
         <h1>Turn your experience into <span>your next opportunity.</span></h1>
-        <p>Build a polished, ATS-friendly resume with role-specific templates, live feedback, and a one-click way to share it with the community.</p>
+        <p>Build a polished, modern resume with role-specific templates, live preview, and a one-click way to share it with the community.</p>
         <div class="hero-actions">
           <a href="auth.html" class="btn">Build my resume <span>→</span></a>
           <a href="explore.html" class="btn btn-outline">Explore community</a>
         </div>
         <div class="hero-proof">
           <span><strong>Role-ready</strong> templates</span>
-          <span><strong>Live</strong> ATS analysis</span>
+          <span><strong>Live</strong> preview</span>
           <span><strong>Instant</strong> PDF export</span>
         </div>
         <div class="visitor-chip"><span class="dot">●</span> <strong id="global-visitors">0</strong> visitors on CloudFolio</div>
       </div>
 
-      <div class="hero-art" aria-label="Resume builder preview">
-        <div class="floating-stat score"><strong>92/100</strong>ATS score</div>
-        <div class="resume-window">
-          <div class="skeleton-name"></div>
-          <div class="skeleton-role"></div>
-          <div class="skeleton-heading"></div>
-          <div class="skeleton-line"></div>
-          <div class="skeleton-line"></div>
-          <div class="skeleton-line short"></div>
-          <div class="skeleton-block">
-            <div class="skeleton-heading"></div>
-            <div class="skeleton-line"></div>
-            <div class="skeleton-line short"></div>
-          </div>
-          <div class="skeleton-block">
-            <div class="skeleton-heading"></div>
-            <div class="skeleton-line"></div>
-            <div class="skeleton-line"></div>
+      <div class="hero-art" aria-label="CloudFolio animated logo showcase">
+        <div class="studio-stage">
+          <div class="logo-orbit-ring" aria-hidden="true"></div>
+
+          <div class="studio-card logo-showcase-card">
+            <svg class="hero-brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <g fill="none" stroke="var(--primary-color)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                <path class="logo-cloud-path" d="M8.2 18.1a5.2 5.2 0 0 1 5.2-5.2h.5a6.8 6.8 0 0 1 12.9-1.6 4.9 4.9 0 0 1 2.4 9.5H13.4a5.2 5.2 0 0 1-5.2-2.7Z"/>
+                <path class="logo-doc-path" d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
+                <path class="logo-lines-path" d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
+              </g>
+            </svg>
+            <div class="hero-brand-title">CloudFolio</div>
+            <span class="studio-tpl-pill" id="studio-tpl-label">Role-Ready Templates</span>
           </div>
         </div>
-        <div class="floating-stat views"><strong>1.2k</strong>profile views</div>
       </div>
     </section>
 
@@ -98,8 +93,8 @@
         </article>
         <article class="card feature-card">
           <div class="feature-step">02</div>
-          <h3>Track live ATS score</h3>
-          <p>Get instant feedback on contact links, skills density, and measurable project outcomes as you type.</p>
+          <h3>Customize with live preview</h3>
+          <p>Edit your summary, skills, and project outcomes while watching your resume update in real time.</p>
         </article>
         <article class="card feature-card">
           <div class="feature-step">03</div>
@@ -194,6 +189,7 @@
 
   <script src="JS/app.js"></script>
   <script src="JS/public-resumes.js"></script>
+  <script type="module" src="JS/home-motion.js"></script>
   <script>
     // Temporary local visitor counter (will connect to DynamoDB in Phase 3)
     let visits = Number(localStorage.getItem('site_visits') || 0) + 1;
