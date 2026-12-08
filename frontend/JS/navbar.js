@@ -89,6 +89,7 @@
         <div class="theme-switcher" role="group" aria-label="Color theme">
           <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode" aria-label="Light theme">☀<span class="theme-label">Light</span></button>
           <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode" aria-label="Dark theme">☾<span class="theme-label">Dark</span></button>
+          <button type="button" class="theme-btn" data-theme-choice="christmas" title="Christmas mode" aria-label="Christmas theme">❄<span class="theme-label">Xmas</span></button>
         </div>
         ${isAuthenticated ? '<a href="templates.html" class="btn btn-sm nav-new-resume" aria-label="Create a new resume"><span aria-hidden="true">+</span><span class="nav-new-resume-label">New resume</span></a>' : ""}
         <button class="nav-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-nav-menu">

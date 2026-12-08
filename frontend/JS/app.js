@@ -58,11 +58,108 @@ function showToast(message, type = "success", duration = 4000) {
 }
 
 /* =========================================================
-   Theme System: Midnight Gold and Light modes
+   Theme System: Midnight Gold, Light, and Christmas modes
    ========================================================= */
 const THEME_STORAGE_KEY = "cloudfolio_theme";
 const LEGACY_THEME_STORAGE_KEY = "cloudresume_theme";
-const VALID_THEMES = ["light", "dark"];
+const VALID_THEMES = ["light", "dark", "christmas"];
+
+let snowAnimationId = null;
+let snowResizeHandler = null;
+
+function stopChristmasSnow() {
+  if (snowAnimationId !== null) {
+    cancelAnimationFrame(snowAnimationId);
+    snowAnimationId = null;
+  }
+  if (snowResizeHandler) {
+    window.removeEventListener("resize", snowResizeHandler);
+    snowResizeHandler = null;
+  }
+  const existing = document.getElementById("christmas-snow-canvas");
+  if (existing) existing.remove();
+}
+
+function startChristmasSnow() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (document.getElementById("christmas-snow-canvas")) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "christmas-snow-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let flakes = [];
+
+  function createFlake(randomY) {
+    const isGold = Math.random() < 0.14;
+    return {
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -10,
+      radius: 1 + Math.random() * 2.3,
+      speedY: 0.18 + Math.random() * 0.42,
+      drift: (Math.random() - 0.5) * 0.16,
+      swayAmp: 0.14 + Math.random() * 0.24,
+      swayPhase: Math.random() * Math.PI * 2,
+      alpha: 0.28 + Math.random() * 0.58,
+      color: isGold ? "230, 184, 76" : "250, 246, 238"
+    };
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = Math.min(110, Math.max(45, Math.floor((width * height) / 16000)));
+    if (flakes.length < targetCount) {
+      while (flakes.length < targetCount) flakes.push(createFlake(true));
+    } else if (flakes.length > targetCount) {
+      flakes.length = targetCount;
+    }
+  }
+
+  resize();
+  snowResizeHandler = resize;
+  window.addEventListener("resize", snowResizeHandler);
+
+  let frame = 0;
+  function tick() {
+    frame += 0.008;
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.speedY;
+      f.x += f.drift + Math.sin(frame + f.swayPhase) * f.swayAmp;
+
+      if (f.y > height + 10) {
+        flakes[i] = createFlake(false);
+      } else if (f.x < -10) {
+        f.x = width + 10;
+      } else if (f.x > width + 10) {
+        f.x = -10;
+      }
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${f.color}, ${f.alpha})`;
+      ctx.fill();
+    }
+
+    snowAnimationId = requestAnimationFrame(tick);
+  }
+
+  snowAnimationId = requestAnimationFrame(tick);
+}
 
 function getSavedTheme() {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -82,6 +179,12 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", nextTheme);
   localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
   localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+
+  if (nextTheme === "christmas") {
+    startChristmasSnow();
+  } else {
+    stopChristmasSnow();
+  }
 
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) {

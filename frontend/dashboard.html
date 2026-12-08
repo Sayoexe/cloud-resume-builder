@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
   <script>
     const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
-    document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
   <script defer src="JS/navbar.js"></script>
