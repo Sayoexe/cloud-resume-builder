@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
 
 /* =========================================================
-   Color system: Midnight Gold (Default), Light, Aurora
+   Color system: Midnight Gold (Default) and Light
    ========================================================= */
 :root,
 [data-theme="light"] {
@@ -117,62 +117,6 @@
   --modal-backdrop: rgba(4, 10, 14, 0.76);
   --shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
   --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.16);
-  --backdrop-blur: 10px;
-  color-scheme: dark;
-}
-
-[data-theme="aurora"] {
-  --primary-color: #d0b16a;
-  --amber-color: #e1a34b;
-  --primary-hover: #e0c27b;
-  --bg-color: #111a19;
-  --card-bg: #1b2826;
-  --text-main: #f0f1e7;
-  --text-muted: #b5baaa;
-  --border-color: #374440;
-  --danger-color: #f0a3a0;
-
-  --ink: var(--text-main);
-  --ink-secondary: #d6ddd1;
-  --muted: var(--text-muted);
-  --line: var(--border-color);
-  --line-strong: #4b5a53;
-  --canvas: var(--bg-color);
-  --canvas-bg: var(--bg-color);
-  --surface: var(--card-bg);
-  --surface-elevated: #25322f;
-  --surface-hover: #2d3b37;
-  --nav-bg: rgba(17, 26, 25, 0.96);
-  --input-bg: #172321;
-  --input-border: #41534c;
-  --placeholder: #92a098;
-
-  --primary: var(--primary-color);
-  --primary-dark: var(--primary-hover);
-  --primary-btn: var(--primary-color);
-  --primary-btn-hover: var(--primary-hover);
-  --primary-soft: rgba(208, 177, 106, 0.17);
-  --primary-soft-ink: #e3cb91;
-  --hero-gradient: var(--primary-color);
-  --on-primary-color: #211b10;
-  --focus-ring: rgba(208, 177, 106, 0.26);
-
-  --green: #8dceb0;
-  --green-soft: rgba(71, 139, 103, 0.18);
-  --green-border: rgba(117, 184, 146, 0.34);
-  --red: var(--danger-color);
-  --red-soft: rgba(181, 71, 71, 0.18);
-  --red-border: rgba(224, 133, 129, 0.34);
-
-  --ring-track: #384541;
-  --skeleton-strong: #e1e4d7;
-  --skeleton-mid: #84938a;
-  --skeleton-soft: #2a3732;
-  --skeleton-accent: var(--amber-color);
-
-  --modal-backdrop: rgba(4, 12, 12, 0.78);
-  --shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
-  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.17);
   --backdrop-blur: 10px;
   color-scheme: dark;
 }
@@ -620,6 +564,69 @@ label {
   border-top: 1px solid var(--line);
 }
 
+.template-gallery-page { max-width: 1120px; }
+.template-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.template-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 20px;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.template-choice:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+.template-thumb {
+  width: min(100%, 300px);
+  aspect-ratio: 1.414;
+  margin: 0 auto;
+  padding: 18px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e1dfd8;
+  border-radius: 5px;
+  box-shadow: 0 5px 14px rgba(27, 29, 34, 0.1);
+}
+.thumb-name { width: 66%; height: 11px; margin-bottom: 8px; background: #26313c; border-radius: 2px; }
+.thumb-role { width: 43%; height: 5px; margin-bottom: 8px; background: #a7adb3; border-radius: 2px; }
+.thumb-contact { width: 74%; height: 4px; margin-bottom: 16px; background: #d3d5d6; border-radius: 2px; }
+.thumb-section { margin-top: 12px; }
+.thumb-section i { display: block; width: 31%; height: 5px; margin-bottom: 7px; background: var(--amber-color); border-radius: 2px; }
+.thumb-section b { display: block; width: 100%; height: 4px; margin: 0 0 5px; background: #e3e3df; border-radius: 2px; }
+.thumb-section b.short { width: 68%; }
+.template-thumb-classic { border-top: 4px solid #77705f; font-family: Georgia, serif; }
+.template-thumb-classic .thumb-name, .template-thumb-classic .thumb-role, .template-thumb-classic .thumb-contact { margin-left: auto; margin-right: auto; }
+.template-thumb-classic .thumb-section i { background: #77705f; }
+.template-thumb-creative { border-left: 10px solid var(--amber-color); background: #fffdf8; }
+.template-thumb-creative .thumb-section i { width: 22%; }
+.template-thumb-minimal { padding: 22px; box-shadow: none; }
+.template-thumb-minimal .thumb-name { height: 9px; }
+.template-thumb-minimal .thumb-section i { width: 24%; height: 3px; background: #8d8a80; }
+.template-choice-copy h2 { margin: 0 0 6px; font-size: 18px; }
+.template-choice-copy p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.template-choice-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: auto; }
+.template-preview-dialog {
+  width: min(900px, calc(100vw - 32px));
+  max-height: 90vh;
+  overflow-y: auto;
+  margin: 0;
+}
+.template-preview-dialog .template-choice-actions { margin-top: 20px; }
+.template-thumb.is-expanded { width: min(100%, 560px); padding: 34px; }
+.template-thumb.is-expanded .thumb-name { height: 18px; }
+.template-thumb.is-expanded .thumb-role { height: 8px; }
+.template-thumb.is-expanded .thumb-contact { height: 6px; margin-bottom: 28px; }
+.template-thumb.is-expanded .thumb-section { margin-top: 25px; }
+.template-thumb.is-expanded .thumb-section i { height: 8px; margin-bottom: 13px; }
+.template-thumb.is-expanded .thumb-section b { height: 7px; margin-bottom: 9px; }
+.template-thumb.is-expanded .thumb-section b.short { width: 70%; }
+
 .site-footer {
   max-width: 1180px;
   margin: 28px auto 0;
@@ -695,6 +702,11 @@ label {
   font-size: 21px;
   font-weight: 800;
 }
+.template-help { margin-top: -7px; font-size: 12px; }
+.builder-message { min-height: 20px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+.builder-message.success { color: var(--green); }
+.builder-message.error { color: var(--red); }
+.builder-message:empty { display: none; }
 /* Printable resume paper stays crisp white with dark ink in all themes */
 #resume-preview {
   min-height: 650px;
@@ -705,6 +717,15 @@ label {
 }
 #resume-preview h1, #resume-preview h3 { color: var(--paper-ink); }
 #resume-preview p { color: var(--paper-muted); }
+.resume-heading { margin-bottom: 24px; }
+.resume-heading h1 { margin-bottom: 4px; }
+.resume-heading .contact { margin-top: 8px; overflow-wrap: anywhere; }
+.resume-section { margin-top: 18px; }
+.resume-section h2 { font-size: 13px; }
+.resume-section p { white-space: pre-line; overflow-wrap: anywhere; }
+.skills-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.resume-skill { padding: 4px 9px; border: 1px solid var(--paper-border); border-radius: 999px; color: var(--paper-muted); font-size: 12px; }
+.resume-preview-empty { padding-top: 24px; color: var(--paper-muted); text-align: center; }
 
 /* =========================================================
    Dashboard Page
@@ -938,6 +959,7 @@ label {
   .hero-art { height: 440px; }
   .features-grid { grid-template-columns: 1fr; }
   .templates-grid { grid-template-columns: 1fr; }
+  .template-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2 { grid-template-columns: 1fr; }
   .public-grid { grid-template-columns: 1fr; }
   .community-toolbar { grid-template-columns: 1fr 1fr; }
@@ -962,11 +984,19 @@ label {
   .compact-input { width: 100%; }
   .resume-row, .public-card-top, .modal-header { align-items: flex-start; flex-direction: column; }
   .action-row { flex-direction: column; }
+  .template-gallery-grid { grid-template-columns: 1fr; }
+  .template-choice-actions { flex-wrap: wrap; }
+  .template-choice-actions .btn { flex: 1; }
+  .template-thumb.is-expanded { padding: 22px; }
 }
 
 @media print {
-  .site-nav, .no-print { display: none !important; }
-  body { background: var(--paper-bg) !important; color: var(--print-ink) !important; }
+  @page { size: A4; margin: 16mm; }
+  .site-nav, .no-print, .builder-message { display: none !important; }
+  body { background: #fff !important; color: var(--print-ink) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .container, .grid-2 { display: block; margin: 0; padding: 0; max-width: 100%; }
-  #resume-preview { box-shadow: none !important; border: none !important; min-height: 0; }
+  .builder-layout > div:first-child, .score-card { display: none !important; }
+  #resume-preview { width: 100%; box-shadow: none !important; min-height: 0; margin: 0; overflow: visible; }
+  #resume-preview .resume-heading, #resume-preview .resume-section { break-inside: avoid-page; page-break-inside: avoid; }
+  #resume-preview .resume-section h2 { break-after: avoid-page; page-break-after: avoid; }
 }

@@ -9,7 +9,8 @@
   <meta name="theme-color" content="#10141b">
   <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
   <script>
-    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme') || 'dark');
+    const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
+    document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
 </head>
@@ -34,9 +35,8 @@
       <div class="theme-switcher" role="group" aria-label="Color theme">
         <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
         <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
-        <button type="button" class="theme-btn" data-theme-choice="aurora" title="Aurora mode">✦ <span class="theme-label">Aurora</span></button>
       </div>
-      <a href="builder.html" class="btn btn-sm">+ New resume</a>
+      <a href="templates.html" class="btn btn-sm">+ New resume</a>
     </div>
   </nav>
 
@@ -120,7 +120,7 @@
 
       if (!publicResumes.length) {
         countEl.textContent = '0 public resumes available';
-        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark" aria-hidden="true"></span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Create a resume and choose public sharing to appear here.</p><a class="btn" href="builder.html">Create resume</a></div>`;
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark" aria-hidden="true"></span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Create a resume and choose public sharing to appear here.</p><a class="btn" href="templates.html">Create resume</a></div>`;
         return;
       }
 

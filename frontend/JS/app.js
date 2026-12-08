@@ -24,11 +24,11 @@ async function apiRequest(endpoint, method = "GET", body = null) {
 }
 
 /* =========================================================
-   Theme System: Midnight Gold, Light, and Aurora modes
+   Theme System: Midnight Gold and Light modes
    ========================================================= */
 const THEME_STORAGE_KEY = "cloudfolio_theme";
 const LEGACY_THEME_STORAGE_KEY = "cloudresume_theme";
-const VALID_THEMES = ["light", "dark", "aurora"];
+const VALID_THEMES = ["light", "dark"];
 
 function getSavedTheme() {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);

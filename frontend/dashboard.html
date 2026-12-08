@@ -9,7 +9,8 @@
   <meta name="theme-color" content="#10141b">
   <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
   <script>
-    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme') || 'dark');
+    const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
+    document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
 </head>
@@ -34,9 +35,8 @@
       <div class="theme-switcher" role="group" aria-label="Color theme">
         <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
         <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
-        <button type="button" class="theme-btn" data-theme-choice="aurora" title="Aurora mode">✦ <span class="theme-label">Aurora</span></button>
       </div>
-      <a href="builder.html" class="btn btn-sm">+ New resume</a>
+      <a href="templates.html" class="btn btn-sm">+ New resume</a>
       <a id="logout-btn" class="nav-link" href="index.html">Logout</a>
     </div>
   </nav>
@@ -50,7 +50,7 @@
       <div class="workspace-actions">
         <span class="user-pill" id="user-email-pill">Signed in</span>
         <a href="explore.html" class="btn btn-outline btn-sm">Community</a>
-        <a href="builder.html" class="btn btn-sm">+ New resume</a>
+        <a href="templates.html" class="btn btn-sm">+ New resume</a>
       </div>
     </div>
 
@@ -123,7 +123,7 @@
       const sortMode = document.getElementById('dashboard-sort').value;
 
       if (!resumesList.length) {
-        container.innerHTML = `<div class="card empty-state"><span class="brand-mark" aria-hidden="true"></span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="builder.html">Create resume</a></div>`;
+        container.innerHTML = `<div class="card empty-state"><span class="brand-mark" aria-hidden="true"></span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="templates.html">Create resume</a></div>`;
         return;
       }
 
@@ -185,6 +185,7 @@
           </div>
           <div class="resume-actions">
             <button class="btn btn-outline btn-sm" onclick="previewMyResume(${originalIndex})">Preview</button>
+            ${r.resumeId || r.id ? `<a class="btn btn-outline btn-sm" href="builder.html?resumeId=${encodeURIComponent(r.resumeId || r.id)}">Edit</a><a class="btn btn-outline btn-sm" href="templates.html?resumeId=${encodeURIComponent(r.resumeId || r.id)}">Change template</a>` : ''}
             <button class="btn btn-outline btn-sm" onclick="toggleVisibility(${originalIndex})">
               Switch to ${r.isPublic ? 'Private' : 'Public'}
             </button>

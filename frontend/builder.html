@@ -9,7 +9,8 @@
   <meta name="theme-color" content="#10141b">
   <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
   <script>
-    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme') || 'dark');
+    const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
+    document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
   <link id="template-css" rel="stylesheet" href="CSS/tpl-tech.css">
@@ -35,42 +36,72 @@
       <div class="theme-switcher" role="group" aria-label="Color theme">
         <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
         <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
-        <button type="button" class="theme-btn" data-theme-choice="aurora" title="Aurora mode">✦ <span class="theme-label">Aurora</span></button>
       </div>
     </div>
   </nav>
 
-  <div class="container grid-2">
-    <!-- LEFT: INPUT FORM -->
+  <div class="container grid-2 builder-layout">
     <div class="card no-print builder-form">
       <div class="page-heading">
         <div class="eyebrow">Resume builder</div>
         <h2 style="margin-top:6px;">Shape your story</h2>
       </div>
       <div class="form-section">
-        <h3>JOB PROFILE & TEMPLATE</h3>
-        <select id="jobProfile" onchange="changeTemplate()">
-          <option value="Software / Cloud Engineer|CSS/tpl-tech.css">Software / Cloud Engineer — Modern Tech</option>
-          <option value="Business / Management Analyst|CSS/tpl-classic.css">Business / Management Analyst — Classic</option>
+        <h3>ROLE PROFILE</h3>
+        <label for="jobProfile">Target role</label>
+        <select id="jobProfile">
+          <option value="Software / Cloud Engineer">Software / Cloud Engineer</option>
+          <option value="Business / Management Analyst">Business / Management Analyst</option>
         </select>
       </div>
       <div class="form-section">
+        <h3>SELECT A TEMPLATE</h3>
+        <label for="resumeTemplate">Resume design</label>
+        <select id="resumeTemplate">
+          <option value="modern">Modern Professional</option>
+          <option value="classic">Classic Professional</option>
+          <option value="creative">Creative Portfolio</option>
+          <option value="minimal">Elegant Minimal</option>
+        </select>
+        <p class="muted template-help">Change the design anytime. Your resume details stay in place.</p>
+      </div>
+      <div class="form-section">
         <h3>PERSONAL DETAILS</h3>
-        <input type="text" id="fullName" placeholder="Full name" oninput="updateResume()">
-        <input type="text" id="contact" placeholder="Email | phone | GitHub / LinkedIn" oninput="updateResume()">
-        <textarea id="summary" rows="3" placeholder="Professional summary" oninput="updateResume()"></textarea>
-        <input type="text" id="skills" placeholder="Skills: AWS, Python, SQL, Git" oninput="updateResume()">
-        <textarea id="projects" rows="4" placeholder="Projects or experience — include measurable results" oninput="updateResume()"></textarea>
-        <input type="text" id="education" placeholder="Education" oninput="updateResume()">
+        <label for="fullName">Full name</label>
+        <input type="text" id="fullName" autocomplete="name" placeholder="Full name">
+        <label for="contact">Contact details</label>
+        <input type="text" id="contact" placeholder="Email · phone · LinkedIn · portfolio">
+        <label for="summary">Professional summary or career objective</label>
+        <textarea id="summary" rows="3" placeholder="A concise introduction to your experience and goals"></textarea>
+      </div>
+      <div class="form-section">
+        <h3>EXPERIENCE & EDUCATION</h3>
+        <label for="experience">Work experience</label>
+        <textarea id="experience" rows="4" placeholder="Role, organization, dates and key contributions"></textarea>
+        <label for="education">Education</label>
+        <textarea id="education" rows="3" placeholder="Qualification, institution and dates"></textarea>
+      </div>
+      <div class="form-section">
+        <h3>ADDITIONAL DETAILS</h3>
+        <label for="skills">Skills</label>
+        <textarea id="skills" rows="2" placeholder="Separate skills with commas"></textarea>
+        <label for="projects">Projects</label>
+        <textarea id="projects" rows="3" placeholder="Project names, contributions and outcomes"></textarea>
+        <label for="certifications">Certifications</label>
+        <textarea id="certifications" rows="2" placeholder="Certifications and issuing organizations"></textarea>
+        <label for="achievements">Achievements</label>
+        <textarea id="achievements" rows="2" placeholder="Awards, recognition and measurable accomplishments"></textarea>
+        <label for="languages">Languages</label>
+        <input type="text" id="languages" placeholder="Languages and proficiency">
         <label class="check-row"><input type="checkbox" id="isPublic"> Share publicly with the community</label>
       </div>
       <div class="action-row">
-        <button class="btn" onclick="saveResume()">Save resume</button>
-        <button class="btn btn-outline" onclick="window.print()">Download PDF</button>
+        <button class="btn" id="save-resume-btn" type="button">Save resume</button>
+        <button class="btn btn-outline" id="download-pdf-btn" type="button">Download PDF</button>
       </div>
+      <p class="builder-message" id="builder-message" role="status" aria-live="polite"></p>
     </div>
 
-    <!-- RIGHT: LIVE PREVIEW & ATS SCORE -->
     <div>
       <div class="card no-print score-card">
         <div>
@@ -80,18 +111,47 @@
         <div class="score-ring" id="score-ring"><div class="score-ring-inner"><span id="ats-score">0</span></div></div>
       </div>
 
-      <div id="resume-preview" class="card">
-        <h1 id="prev-name">Your Name</h1>
-        <div class="role" id="prev-role">Software / Cloud Engineer</div>
-        <div class="contact" id="prev-contact">email@example.com | +91 9876543210</div>
-        <h3>Summary</h3>
-        <p id="prev-summary">Your professional summary appears here...</p>
-        <h3>Skills</h3>
-        <p id="prev-skills">AWS, Python, HTML, CSS</p>
-        <h3>Projects & Experience</h3>
-        <p id="prev-projects" style="white-space: pre-line;">Your project details appear here...</p>
-        <h3>Education</h3>
-        <p id="prev-education">Your degree & college</p>
+      <div id="resume-preview" class="card resume-preview template-modern">
+        <header class="resume-heading">
+          <h1 id="prev-name" hidden></h1>
+          <p class="role" id="prev-role" hidden></p>
+          <p class="contact" id="prev-contact" hidden></p>
+        </header>
+        <div class="resume-sections">
+          <section class="resume-section" id="section-summary" hidden>
+            <h2>Professional Summary</h2>
+            <p id="prev-summary"></p>
+          </section>
+          <section class="resume-section" id="section-experience" hidden>
+            <h2>Work Experience</h2>
+            <p id="prev-experience"></p>
+          </section>
+          <section class="resume-section" id="section-education" hidden>
+            <h2>Education</h2>
+            <p id="prev-education"></p>
+          </section>
+          <section class="resume-section" id="section-skills" hidden>
+            <h2>Skills</h2>
+            <div class="skills-list" id="prev-skills"></div>
+          </section>
+          <section class="resume-section" id="section-projects" hidden>
+            <h2>Projects</h2>
+            <p id="prev-projects"></p>
+          </section>
+          <section class="resume-section" id="section-certifications" hidden>
+            <h2>Certifications</h2>
+            <p id="prev-certifications"></p>
+          </section>
+          <section class="resume-section" id="section-achievements" hidden>
+            <h2>Achievements</h2>
+            <p id="prev-achievements"></p>
+          </section>
+          <section class="resume-section" id="section-languages" hidden>
+            <h2>Languages</h2>
+            <p id="prev-languages"></p>
+          </section>
+        </div>
+        <p class="resume-preview-empty no-print" id="resume-preview-empty">Add your details to build a live resume preview.</p>
       </div>
     </div>
   </div>

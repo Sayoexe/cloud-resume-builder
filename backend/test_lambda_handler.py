@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from lambda_function import create_resume, lambda_handler
+from lambda_function import create_resume, lambda_handler, update_resume
 
 # Test 1: Unknown route
 event = {
@@ -75,3 +75,47 @@ class CreateResumeVisibilityTests(unittest.TestCase):
         self.assertEqual(item["content"]["education"], "Computer Science")
         self.assertEqual(item["role"], "Engineer")
         self.assertEqual(item["score"], 80)
+
+
+class UpdateResumeTests(unittest.TestCase):
+    @patch("lambda_function.resumes_table.update_item")
+    def test_update_resume_changes_existing_record_fields(self, update_item):
+        content = {
+            "fullName": "Test Person",
+            "experience": "Senior engineer",
+            "template": "CSS/tpl-creative.css",
+            "legacyField": "Keep this data"
+        }
+        result = update_resume({
+            "resumeId": "existing-resume-id",
+            "ownerEmail": "test@example.com",
+            "title": "Test Person",
+            "content": content,
+            "role": "Engineer",
+            "score": 85,
+            "isPublic": False
+        })
+
+        self.assertEqual(result["statusCode"], 200)
+        update_item.assert_called_once()
+        call = update_item.call_args.kwargs
+        self.assertEqual(call["Key"], {"resumeId": "existing-resume-id"})
+        self.assertEqual(call["ExpressionAttributeValues"][":content"], content)
+        self.assertEqual(call["ExpressionAttributeValues"][":role"], "Engineer")
+        self.assertEqual(call["ExpressionAttributeValues"][":score"], 85)
+        self.assertIs(call["ExpressionAttributeValues"][":isPublic"], False)
+        self.assertIn("content", call["UpdateExpression"])
+        self.assertIn("role", call["UpdateExpression"])
+        self.assertIn("score", call["UpdateExpression"])
+        self.assertIn("isPublic", call["UpdateExpression"])
+
+    @patch("lambda_function.resumes_table.update_item")
+    def test_update_resume_rejects_invalid_visibility_without_writing(self, update_item):
+        result = update_resume({
+            "resumeId": "existing-resume-id",
+            "ownerEmail": "test@example.com",
+            "isPublic": "false"
+        })
+
+        self.assertEqual(result["statusCode"], 400)
+        update_item.assert_not_called()

@@ -2,5 +2,5 @@
 #resume-preview h1 { color: var(--paper-ink); font-size: 34px; letter-spacing: -0.04em; }
 #resume-preview .role { color: var(--primary-color); font-weight: 800; margin: 5px 0 10px; }
 #resume-preview .contact { color: var(--paper-muted); font-size: 13px; }
-#resume-preview h3 { color: var(--primary-color); border-bottom: 1px solid var(--paper-border); padding-bottom: 7px; margin: 22px 0 9px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
-#resume-preview p { color: var(--paper-muted); line-height: 1.65; }
+#resume-preview .resume-section h2 { color: var(--primary-color); border-bottom: 1px solid var(--paper-border); padding-bottom: 7px; margin: 22px 0 9px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+#resume-preview p { color: var(--paper-muted); line-height: 1.65; white-space: pre-line; }

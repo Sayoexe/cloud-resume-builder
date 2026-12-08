@@ -1,120 +1,299 @@
-function changeTemplate() {
-  const val = document.getElementById('jobProfile').value.split('|');
-  document.getElementById('prev-role').innerText = val[0];
-  document.getElementById('template-css').href = val[1];
-  updateResume();
+const TEMPLATE_STYLES = {
+  modern: "CSS/tpl-tech.css",
+  classic: "CSS/tpl-classic.css",
+  creative: "CSS/tpl-creative.css",
+  minimal: "CSS/tpl-minimal.css"
+};
+
+const builderParams = new URLSearchParams(window.location.search);
+const editingResumeId = builderParams.get("resumeId");
+const builderUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+const saveButton = document.getElementById("save-resume-btn");
+const builderMessage = document.getElementById("builder-message");
+let resumeBeingEdited = null;
+let isSavingResume = false;
+
+function getFieldValues() {
+  return {
+    fullName: document.getElementById("fullName").value.trim(),
+    contact: document.getElementById("contact").value.trim(),
+    summary: document.getElementById("summary").value.trim(),
+    experience: document.getElementById("experience").value.trim(),
+    education: document.getElementById("education").value.trim(),
+    skills: document.getElementById("skills").value.trim(),
+    projects: document.getElementById("projects").value.trim(),
+    certifications: document.getElementById("certifications").value.trim(),
+    achievements: document.getElementById("achievements").value.trim(),
+    languages: document.getElementById("languages").value.trim()
+  };
+}
+
+function getTemplateId(value) {
+  if (Object.prototype.hasOwnProperty.call(TEMPLATE_STYLES, value)) return value;
+  const legacyPath = String(value || "").toLowerCase();
+  if (legacyPath.includes("classic")) return "classic";
+  if (legacyPath.includes("creative")) return "creative";
+  if (legacyPath.includes("minimal")) return "minimal";
+  return "modern";
+}
+
+function setTemplate(templateId) {
+  const selectedTemplate = getTemplateId(templateId);
+  const stylesheet = document.getElementById("template-css");
+  document.getElementById("resumeTemplate").value = selectedTemplate;
+  document.getElementById("resume-preview").className =
+    `card resume-preview template-${selectedTemplate}`;
+  stylesheet.href = TEMPLATE_STYLES[selectedTemplate];
+}
+
+function setPreviewText(id, value, sectionId) {
+  const element = document.getElementById(id);
+  const hasValue = Boolean(value);
+  element.textContent = value;
+  element.hidden = !hasValue;
+  if (sectionId) document.getElementById(sectionId).hidden = !hasValue;
+}
+
+function renderSkills(value) {
+  const container = document.getElementById("prev-skills");
+  container.replaceChildren();
+  const skills = value.split(",").map((skill) => skill.trim()).filter(Boolean);
+  skills.forEach((skill) => {
+    const tag = document.createElement("span");
+    tag.className = "resume-skill";
+    tag.textContent = skill;
+    container.appendChild(tag);
+  });
+  document.getElementById("section-skills").hidden = skills.length === 0;
 }
 
 function updateResume() {
-  const name = document.getElementById('fullName').value;
-  const contact = document.getElementById('contact').value;
-  const summary = document.getElementById('summary').value;
-  const skills = document.getElementById('skills').value;
-  const projects = document.getElementById('projects').value;
-  const education = document.getElementById('education').value;
+  const fields = getFieldValues();
+  const role = document.getElementById("jobProfile").value;
+  const hasResumeDetails = Object.values(fields).some(Boolean);
 
-  document.getElementById('prev-name').innerText = name || "Your Name";
-  document.getElementById('prev-contact').innerText = contact || "email@example.com | +91 9876543210";
-  document.getElementById('prev-summary').innerText = summary || "Your professional summary appears here...";
-  document.getElementById('prev-skills').innerText = skills || "AWS, Python, HTML, CSS";
-  document.getElementById('prev-projects').innerText = projects || "Your project details appear here...";
-  document.getElementById('prev-education').innerText = education || "Your degree & college";
+  setPreviewText("prev-name", fields.fullName, null);
+  setPreviewText("prev-role", role, null);
+  document.getElementById("prev-role").hidden = !hasResumeDetails;
+  setPreviewText("prev-contact", fields.contact, null);
+  setPreviewText("prev-summary", fields.summary, "section-summary");
+  setPreviewText("prev-experience", fields.experience, "section-experience");
+  setPreviewText("prev-education", fields.education, "section-education");
+  setPreviewText("prev-projects", fields.projects, "section-projects");
+  setPreviewText("prev-certifications", fields.certifications, "section-certifications");
+  setPreviewText("prev-achievements", fields.achievements, "section-achievements");
+  setPreviewText("prev-languages", fields.languages, "section-languages");
+  renderSkills(fields.skills);
+  document.getElementById("resume-preview-empty").hidden = hasResumeDetails;
 
-  calculateATS(name, contact, summary, skills, projects, education);
-}
-
-function calculateATS(name, contact, summary, skills, projects, education) {
+  const contact = fields.contact.toLowerCase();
+  const skills = fields.skills.split(",").map((skill) => skill.trim()).filter(Boolean);
   let score = 0;
-  let tips = [];
+  const tips = [];
 
-  if (name && contact.includes('@')) score += 20; else tips.push("Add email & links");
-  if (contact.toLowerCase().includes('github') || contact.toLowerCase().includes('linkedin')) score += 15; else tips.push("Include GitHub/LinkedIn URL");
-  if (skills.split(',').length >= 3 && skills.length > 5) score += 20; else tips.push("Add at least 3 skills");
-  if (/\d+%|\d+\+|\d+ users|\d+ projects/i.test(projects)) score += 25; else tips.push("Add numbers/metrics in Projects (e.g. '40% faster')");
-  if (summary.length > 20 && education.length > 5) score += 20; else tips.push("Complete Summary & Education");
+  if (fields.fullName && contact.includes("@")) score += 20;
+  else tips.push("Add your name and email address");
+  if (contact.includes("github") || contact.includes("linkedin")) score += 15;
+  else tips.push("Include a LinkedIn or GitHub profile");
+  if (skills.length >= 3) score += 20;
+  else tips.push("Add at least three skills");
+  if (/\d+%|\d+\+|\d+ users|\d+ projects/i.test(fields.projects + " " + fields.experience)) score += 25;
+  else tips.push("Add measurable outcomes to your experience or projects");
+  if (fields.summary.length > 20 && fields.education.length > 5) score += 20;
+  else tips.push("Complete your summary and education");
 
-  document.getElementById('ats-score').innerText = score;
-  document.getElementById('ats-tip').innerText = tips.length ? "Tip: " + tips[0] : "Great job! Your resume is ATS-ready.";
-  document.getElementById('score-ring').style.background =
+  document.getElementById("ats-score").textContent = String(score);
+  document.getElementById("ats-tip").textContent = !hasResumeDetails
+    ? "Start typing to analyze your resume..."
+    : tips.length
+      ? `Tip: ${tips[0]}`
+      : "Great job! Your resume is ATS-ready.";
+  document.getElementById("score-ring").style.background =
     `conic-gradient(var(--primary) ${score}%, var(--ring-track) ${score}%)`;
 }
 
-async function saveResume() {
-  const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
-  if (!user || !user.email) {
-    alert("Please log in first!");
-    window.location.href = 'auth.html';
+function showBuilderMessage(message, type) {
+  builderMessage.textContent = message;
+  builderMessage.className = `builder-message${type ? ` ${type}` : ""}`;
+}
+
+function normalizeFieldValue(value) {
+  if (Array.isArray(value)) return value.join(", ");
+  return value == null ? "" : String(value);
+}
+
+function getStoredField(content, resume, field, legacyFields) {
+  if (Object.prototype.hasOwnProperty.call(content, field)) return content[field];
+  for (const legacyField of legacyFields) {
+    if (Object.prototype.hasOwnProperty.call(resume, legacyField)) return resume[legacyField];
+  }
+  return "";
+}
+
+function hydrateResume(resume) {
+  const content = resume.content || {};
+  const values = {
+    fullName: getStoredField(content, resume, "fullName", ["fullName", "name", "title"]),
+    contact: getStoredField(content, resume, "contact", ["contact", "email"]),
+    summary: getStoredField(content, resume, "summary", ["summary"]),
+    experience: getStoredField(content, resume, "experience", ["experience"]),
+    education: getStoredField(content, resume, "education", ["education"]),
+    skills: getStoredField(content, resume, "skills", ["skills"]),
+    projects: getStoredField(content, resume, "projects", ["projects"]),
+    certifications: getStoredField(content, resume, "certifications", ["certifications"]),
+    achievements: getStoredField(content, resume, "achievements", ["achievements"]),
+    languages: getStoredField(content, resume, "languages", ["languages"])
+  };
+
+  Object.entries(values).forEach(([id, value]) => {
+    document.getElementById(id).value = normalizeFieldValue(value);
+  });
+
+  const role = normalizeFieldValue(resume.role);
+  const roleSelect = document.getElementById("jobProfile");
+  if (role && !Array.from(roleSelect.options).some((option) => option.value === role)) {
+    roleSelect.add(new Option(role, role));
+  }
+  if (role) roleSelect.value = role;
+
+  document.getElementById("isPublic").checked = resume.isPublic === true;
+  const requestedTemplate = builderParams.get("template") || content.template;
+  setTemplate(getTemplateId(requestedTemplate));
+  updateResume();
+}
+
+async function loadResumeForEditing() {
+  if (!editingResumeId) {
+    const requestedTemplate = builderParams.get("template");
+    if (requestedTemplate) setTemplate(getTemplateId(requestedTemplate));
+    updateResume();
     return;
   }
 
-  const jobInfo = document.getElementById('jobProfile').value.split('|');
-  const fullName = document.getElementById('fullName').value.trim() || "Untitled Resume";
+  if (!builderUser || !builderUser.email) {
+    window.location.href = "auth.html";
+    return;
+  }
 
-  const newResume = {
-    id: String(Date.now()),
-    resumeId: String(Date.now()),
-    ownerEmail: user.email,
-    email: user.email,
-    owner: user.name || "Student",
-    title: fullName,
-    name: fullName,
-    role: jobInfo[0],
-    template: jobInfo[1],
-    contact: document.getElementById('contact').value,
-    summary: document.getElementById('summary').value,
-    skills: document.getElementById('skills').value,
-    projects: document.getElementById('projects').value,
-    education: document.getElementById('education').value,
-    content: {
-      fullName,
-      contact: document.getElementById('contact').value,
-      summary: document.getElementById('summary').value,
-      skills: document.getElementById('skills').value,
-      projects: document.getElementById('projects').value,
-      education: document.getElementById('education').value,
-      template: jobInfo[1]
-    },
-    score: Number(document.getElementById('ats-score').innerText) || 0,
-    isPublic: document.getElementById('isPublic').checked,
-    views: 0
-  };
-
+  saveButton.disabled = true;
+  showBuilderMessage("Loading your saved resume...", "");
   try {
-    const saved = await apiRequest('/resumes', 'POST', newResume);
-    let visibilityError = null;
+    const result = await apiRequest(
+      `/resumes/my?ownerEmail=${encodeURIComponent(builderUser.email)}`,
+      "GET"
+    );
+    const resumes = Array.isArray(result) ? result : result.resumes;
+    resumeBeingEdited = (Array.isArray(resumes) ? resumes : []).find((resume) =>
+      String(resume.resumeId || resume.id) === editingResumeId &&
+      String(resume.ownerEmail || "").toLowerCase() === String(builderUser.email).toLowerCase()
+    );
 
-    if (newResume.isPublic) {
-      try {
-        const resumeId = saved.resumeId || (saved.resume && saved.resume.resumeId);
-        if (!resumeId) {
-          throw new Error("The server did not return the saved resume ID.");
-        }
-
-        await apiRequest('/resumes/visibility', 'PUT', {
-          resumeId,
-          ownerEmail: user.email,
-          isPublic: true
-        });
-      } catch (err) {
-        visibilityError = err;
-      }
+    if (!resumeBeingEdited) {
+      showBuilderMessage("This resume could not be found in your account. No new resume will be created.", "error");
+      return;
     }
 
-    const resumes = JSON.parse(localStorage.getItem('all_resumes') || '[]');
-    resumes.unshift(saved.resume || {
-      ...newResume,
-      createdAt: new Date().toISOString(),
-      ...(saved.resumeId ? { id: saved.resumeId, resumeId: saved.resumeId } : {})
-    });
-    localStorage.setItem('all_resumes', JSON.stringify(resumes));
-
-    if (visibilityError) {
-      alert("Resume saved, but could not share it publicly: " + visibilityError.message);
-    } else {
-      alert("Resume saved to cloud!");
-    }
-    window.location.href = 'dashboard.html';
-  } catch (err) {
-    alert("Failed to save resume: " + err.message);
+    hydrateResume(resumeBeingEdited);
+    showBuilderMessage("Editing your existing resume. Saving will update this resume.", "success");
+    saveButton.textContent = "Save changes";
+  } catch (error) {
+    showBuilderMessage(`Unable to load this resume: ${error.message}`, "error");
+  } finally {
+    saveButton.disabled = false;
   }
 }
+
+function buildResumePayload() {
+  const fields = getFieldValues();
+  const selectedTemplate = document.getElementById("resumeTemplate").value;
+  const content = {
+    ...(resumeBeingEdited && resumeBeingEdited.content ? resumeBeingEdited.content : {}),
+    ...fields,
+    template: TEMPLATE_STYLES[selectedTemplate]
+  };
+
+  return {
+    ownerEmail: builderUser.email,
+    owner: builderUser.name || "Student",
+    title: fields.fullName || "Untitled Resume",
+    role: document.getElementById("jobProfile").value,
+    score: Number(document.getElementById("ats-score").textContent) || 0,
+    isPublic: document.getElementById("isPublic").checked,
+    content
+  };
+}
+
+function updateLocalResumeCache(resume, resumeId) {
+  const resumes = JSON.parse(localStorage.getItem("all_resumes") || "[]");
+  const savedResume = {
+    ...(resumeBeingEdited || {}),
+    ...resume,
+    resumeId,
+    id: resumeId,
+    updatedAt: new Date().toISOString()
+  };
+  const existingIndex = resumes.findIndex((item) =>
+    String(item.resumeId || item.id) === String(resumeId)
+  );
+  if (existingIndex >= 0) resumes[existingIndex] = savedResume;
+  else resumes.unshift({ ...savedResume, createdAt: savedResume.createdAt || savedResume.updatedAt });
+  localStorage.setItem("all_resumes", JSON.stringify(resumes));
+}
+
+async function saveResume() {
+  if (isSavingResume || (editingResumeId && !resumeBeingEdited)) return;
+  if (!builderUser || !builderUser.email) {
+    window.location.href = "auth.html";
+    return;
+  }
+
+  isSavingResume = true;
+  saveButton.disabled = true;
+  showBuilderMessage(editingResumeId ? "Saving your changes..." : "Saving your resume...", "");
+  try {
+    const payload = buildResumePayload();
+    let resumeId = editingResumeId;
+
+    if (editingResumeId) {
+      await apiRequest("/resumes/update", "PUT", {
+        resumeId: editingResumeId,
+        ...payload
+      });
+    } else {
+      const result = await apiRequest("/resumes", "POST", payload);
+      resumeId = result.resumeId || (result.resume && result.resume.resumeId);
+      if (!resumeId) throw new Error("The server did not return the saved resume ID.");
+    }
+
+    updateLocalResumeCache(payload, resumeId);
+    showBuilderMessage(editingResumeId ? "Your resume has been updated." : "Your resume has been saved.", "success");
+    if (!editingResumeId) {
+      window.location.href = "dashboard.html";
+    } else {
+      resumeBeingEdited = { ...resumeBeingEdited, ...payload, resumeId };
+    }
+  } catch (error) {
+    showBuilderMessage(`Unable to save your resume: ${error.message}`, "error");
+  } finally {
+    isSavingResume = false;
+    saveButton.disabled = false;
+  }
+}
+
+document.querySelectorAll(".builder-layout input, .builder-layout textarea").forEach((field) => {
+  field.addEventListener("input", updateResume);
+  if (field.type === "checkbox") field.addEventListener("change", updateResume);
+});
+
+document.getElementById("jobProfile").addEventListener("change", updateResume);
+document.getElementById("resumeTemplate").addEventListener("change", (event) => {
+  setTemplate(event.target.value);
+  updateResume();
+});
+saveButton.addEventListener("click", saveResume);
+document.getElementById("download-pdf-btn").addEventListener("click", () => {
+  updateResume();
+  window.print();
+});
+
+loadResumeForEditing();

@@ -331,8 +331,15 @@ def update_resume(data):
 
     title = data.get("title")
     content = data.get("content")
+    role = data.get("role")
+    score = data.get("score")
+    has_visibility = "isPublic" in data
+    is_public = data.get("isPublic")
 
-    if title is None and content is None:
+    if (
+        title is None and content is None and role is None and score is None
+        and not has_visibility
+    ):
         return json_response(400, {
             "message": "No resume changes provided"
         })
@@ -347,6 +354,27 @@ def update_resume(data):
     if content is not None and not isinstance(content, dict):
         return json_response(400, {
             "message": "Resume content must be an object"
+        })
+
+    if role is not None and (
+        not isinstance(role, str) or not role.strip()
+    ):
+        return json_response(400, {
+            "message": "Role must be a non-empty string"
+        })
+
+    if score is not None and (
+        isinstance(score, bool)
+        or not isinstance(score, (int, float))
+        or not 0 <= score <= 100
+    ):
+        return json_response(400, {
+            "message": "Score must be a number between 0 and 100"
+        })
+
+    if has_visibility and not isinstance(is_public, bool):
+        return json_response(400, {
+            "message": "isPublic must be true or false"
         })
 
     try:
@@ -366,6 +394,24 @@ def update_resume(data):
             update_parts.append("#content = :content")
             expression_names["#content"] = "content"
             expression_values[":content"] = content
+
+        if role is not None:
+
+            update_parts.append("#role = :role")
+            expression_names["#role"] = "role"
+            expression_values[":role"] = role.strip()
+
+        if score is not None:
+
+            update_parts.append("#score = :score")
+            expression_names["#score"] = "score"
+            expression_values[":score"] = score
+
+        if has_visibility:
+
+            update_parts.append("#isPublic = :isPublic")
+            expression_names["#isPublic"] = "isPublic"
+            expression_values[":isPublic"] = is_public
 
         update_parts.append("#updatedAt = :updatedAt")
         expression_names["#updatedAt"] = "updatedAt"

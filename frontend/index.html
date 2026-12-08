@@ -9,7 +9,8 @@
   <meta name="theme-color" content="#10141b">
   <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
   <script>
-    document.documentElement.setAttribute('data-theme', localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme') || 'dark');
+    const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
+    document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
 </head>
@@ -34,7 +35,6 @@
       <div class="theme-switcher" role="group" aria-label="Color theme">
         <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode">☀ <span class="theme-label">Light</span></button>
         <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode">☾ <span class="theme-label">Dark</span></button>
-        <button type="button" class="theme-btn" data-theme-choice="aurora" title="Aurora mode">✦ <span class="theme-label">Aurora</span></button>
       </div>
       <a href="auth.html" class="btn btn-sm">Get started</a>
     </div>
@@ -88,7 +88,7 @@
           <div class="eyebrow">Organized workflow</div>
           <h2 id="workflow-heading">Three steps from blank page to hired</h2>
         </div>
-        <a href="builder.html" class="btn btn-outline btn-sm">Open builder →</a>
+        <a href="templates.html" class="btn btn-outline btn-sm">Browse templates →</a>
       </div>
       <div class="features-grid">
         <article class="card feature-card">
@@ -113,31 +113,53 @@
       <div class="section-header">
         <div>
           <div class="eyebrow">Templates</div>
-          <h2 id="templates-heading">Built for clarity and readability</h2>
+          <h2 id="templates-heading">Four designs, one easy-to-edit resume</h2>
         </div>
-        <a href="explore.html" class="btn btn-outline btn-sm">Browse community resumes →</a>
+        <a href="templates.html" class="btn btn-outline btn-sm">Explore all templates →</a>
       </div>
       <div class="templates-grid">
         <article class="card template-card">
           <div>
-            <span class="badge badge-neutral">Modern Tech</span>
-            <h3 style="margin-top:12px;">Software / Cloud Engineer</h3>
-            <p>Clean left-accent layout tuned for engineering roles, technical skills, cloud projects, and measurable impact.</p>
+            <span class="badge badge-neutral">Modern Professional</span>
+            <h3 style="margin-top:12px;">Contemporary and balanced</h3>
+            <p>Clear section hierarchy and considered spacing for corporate roles, graduates, and technology professionals.</p>
           </div>
           <div class="template-meta">
-            <span class="muted">ATS-optimized · Print-ready</span>
-            <a href="builder.html" class="btn btn-sm">Use template</a>
+            <span class="muted">Preview before choosing</span>
+            <a href="templates.html" class="btn btn-sm">View template</a>
           </div>
         </article>
         <article class="card template-card">
           <div>
-            <span class="badge badge-neutral">Classic Executive</span>
-            <h3 style="margin-top:12px;">Business / Management Analyst</h3>
-            <p>Timeless serif typography with centered header hierarchy for consulting, operations, and leadership roles.</p>
+            <span class="badge badge-neutral">Classic Professional</span>
+            <h3 style="margin-top:12px;">Formal and traditional</h3>
+            <p>Serif typography and restrained color for administrative and established corporate careers.</p>
           </div>
           <div class="template-meta">
-            <span class="muted">ATS-optimized · Print-ready</span>
-            <a href="builder.html" class="btn btn-sm">Use template</a>
+            <span class="muted">Preview before choosing</span>
+            <a href="templates.html" class="btn btn-sm">View template</a>
+          </div>
+        </article>
+        <article class="card template-card">
+          <div>
+            <span class="badge badge-neutral">Creative Portfolio</span>
+            <h3 style="margin-top:12px;">Expressive and distinctive</h3>
+            <p>Subtle color accents and confident typography for designers, writers, and creative professionals.</p>
+          </div>
+          <div class="template-meta">
+            <span class="muted">Preview before choosing</span>
+            <a href="templates.html" class="btn btn-sm">View template</a>
+          </div>
+        </article>
+        <article class="card template-card">
+          <div>
+            <span class="badge badge-neutral">Elegant Minimal</span>
+            <h3 style="margin-top:12px;">Quiet and versatile</h3>
+            <p>Plenty of whitespace and fine section dividers for a clean, professional presentation.</p>
+          </div>
+          <div class="template-meta">
+            <span class="muted">Preview before choosing</span>
+            <a href="templates.html" class="btn btn-sm">View template</a>
           </div>
         </article>
       </div>
@@ -185,7 +207,7 @@
       const countEl = document.getElementById('home-public-count');
       if (!homePublicResumes.length) {
         countEl.textContent = '0 public resumes available';
-        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark" aria-hidden="true"></span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Publish a resume as public to showcase it here for everyone.</p><a class="btn" href="builder.html">Create resume</a></div>`;
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><span class="brand-mark" aria-hidden="true"></span><h3>No public resumes yet</h3><p class="muted" style="margin:8px 0 16px;">Publish a resume as public to showcase it here for everyone.</p><a class="btn" href="templates.html">Create resume</a></div>`;
         return;
       }
       countEl.textContent = `Showing ${homePublicResumes.length} public resume${homePublicResumes.length === 1 ? '' : 's'} — visible without logging in`;
