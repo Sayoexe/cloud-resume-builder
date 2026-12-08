@@ -13,6 +13,10 @@
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
   <link rel="stylesheet" href="CSS/style.css">
+  <link rel="stylesheet" href="CSS/tpl-tech.css">
+  <link rel="stylesheet" href="CSS/tpl-classic.css">
+  <link rel="stylesheet" href="CSS/tpl-creative.css">
+  <link rel="stylesheet" href="CSS/tpl-minimal.css">
   <script defer src="JS/navbar.js"></script>
 </head>
 <body>
@@ -27,70 +31,62 @@
 
     <div class="template-gallery-grid">
       <article class="card template-choice" data-template-card="modern">
-        <div class="template-thumb template-thumb-modern" aria-hidden="true">
-          <div class="thumb-name"></div><div class="thumb-role"></div><div class="thumb-contact"></div>
-          <div class="thumb-section"><i></i><b></b><b></b><b class="short"></b></div>
-          <div class="thumb-section"><i></i><b></b><b class="short"></b></div>
-          <div class="thumb-section"><i></i><b></b><b></b></div>
-        </div>
+        <div class="template-demo-frame" data-demo-mount="modern" role="button" tabindex="0" aria-label="Preview Modern Executive demo resume"></div>
         <div class="template-choice-copy">
-          <h2>Modern Professional</h2>
-          <p>Contemporary structure and clear hierarchy for corporate roles, graduates, and technology professionals.</p>
+          <div class="template-choice-head">
+            <h2>Modern Executive</h2>
+            <span class="badge badge-neutral">2-Column Split</span>
+          </div>
+          <p>Maroon &amp; gold executive banner with a balanced two-column grid for technology, product, and leadership roles.</p>
         </div>
         <div class="template-choice-actions">
-          <button class="btn btn-outline btn-sm" type="button" data-preview-template="modern">Preview</button>
-          <button class="btn btn-sm" type="button" data-select-template="modern">Select Template</button>
+          <button class="btn btn-outline btn-sm" type="button" data-preview-template="modern">Preview Demo</button>
+          <button class="btn btn-sm" type="button" data-select-template="modern">Use Template</button>
         </div>
       </article>
 
       <article class="card template-choice" data-template-card="classic">
-        <div class="template-thumb template-thumb-classic" aria-hidden="true">
-          <div class="thumb-name"></div><div class="thumb-role"></div><div class="thumb-contact"></div>
-          <div class="thumb-section"><i></i><b></b><b class="short"></b></div>
-          <div class="thumb-section"><i></i><b></b><b></b><b class="short"></b></div>
-          <div class="thumb-section"><i></i><b></b><b class="short"></b></div>
-        </div>
+        <div class="template-demo-frame" data-demo-mount="classic" role="button" tabindex="0" aria-label="Preview Classic Heritage demo resume"></div>
         <div class="template-choice-copy">
-          <h2>Classic Professional</h2>
-          <p>Formal serif typography and restrained detailing for traditional corporate and administrative careers.</p>
+          <div class="template-choice-head">
+            <h2>Classic Heritage</h2>
+            <span class="badge badge-neutral">Editorial Serif</span>
+          </div>
+          <p>Centered formal serif typography with double gold rules for finance, law, academia, and executive careers.</p>
         </div>
         <div class="template-choice-actions">
-          <button class="btn btn-outline btn-sm" type="button" data-preview-template="classic">Preview</button>
-          <button class="btn btn-sm" type="button" data-select-template="classic">Select Template</button>
+          <button class="btn btn-outline btn-sm" type="button" data-preview-template="classic">Preview Demo</button>
+          <button class="btn btn-sm" type="button" data-select-template="classic">Use Template</button>
         </div>
       </article>
 
       <article class="card template-choice" data-template-card="creative">
-        <div class="template-thumb template-thumb-creative" aria-hidden="true">
-          <div class="thumb-name"></div><div class="thumb-role"></div><div class="thumb-contact"></div>
-          <div class="thumb-section"><i></i><b></b><b class="short"></b><b></b></div>
-          <div class="thumb-section"><i></i><b></b><b></b></div>
-          <div class="thumb-section"><i></i><b></b><b class="short"></b></div>
-        </div>
+        <div class="template-demo-frame" data-demo-mount="creative" role="button" tabindex="0" aria-label="Preview Creative Studio demo resume"></div>
         <div class="template-choice-copy">
-          <h2>Creative Portfolio</h2>
-          <p>Expressive accents and confident typography for designers, writers, and creative professionals.</p>
+          <div class="template-choice-head">
+            <h2>Creative Studio</h2>
+            <span class="badge badge-neutral">Timeline &amp; Accent</span>
+          </div>
+          <p>Bold maroon spine, warm editorial header, and gold timeline markers for designers, writers, and brand builders.</p>
         </div>
         <div class="template-choice-actions">
-          <button class="btn btn-outline btn-sm" type="button" data-preview-template="creative">Preview</button>
-          <button class="btn btn-sm" type="button" data-select-template="creative">Select Template</button>
+          <button class="btn btn-outline btn-sm" type="button" data-preview-template="creative">Preview Demo</button>
+          <button class="btn btn-sm" type="button" data-select-template="creative">Use Template</button>
         </div>
       </article>
 
       <article class="card template-choice" data-template-card="minimal">
-        <div class="template-thumb template-thumb-minimal" aria-hidden="true">
-          <div class="thumb-name"></div><div class="thumb-role"></div><div class="thumb-contact"></div>
-          <div class="thumb-section"><i></i><b></b><b class="short"></b></div>
-          <div class="thumb-section"><i></i><b></b><b></b></div>
-          <div class="thumb-section"><i></i><b class="short"></b></div>
-        </div>
+        <div class="template-demo-frame" data-demo-mount="minimal" role="button" tabindex="0" aria-label="Preview Elegant Minimal demo resume"></div>
         <div class="template-choice-copy">
-          <h2>Elegant Minimal</h2>
-          <p>Quiet typography, generous whitespace, and subtle dividers suited to almost any profession.</p>
+          <div class="template-choice-head">
+            <h2>Elegant Minimal</h2>
+            <span class="badge badge-neutral">Swiss Grid</span>
+          </div>
+          <p>Architectural two-column Swiss rows, generous whitespace, and crisp hairline dividers for any modern profession.</p>
         </div>
         <div class="template-choice-actions">
-          <button class="btn btn-outline btn-sm" type="button" data-preview-template="minimal">Preview</button>
-          <button class="btn btn-sm" type="button" data-select-template="minimal">Select Template</button>
+          <button class="btn btn-outline btn-sm" type="button" data-preview-template="minimal">Preview Demo</button>
+          <button class="btn btn-sm" type="button" data-select-template="minimal">Use Template</button>
         </div>
       </article>
     </div>
@@ -108,7 +104,8 @@
       <div id="template-preview-content"></div>
       <div class="template-choice-actions">
         <button class="btn btn-outline" type="button" data-close-template-preview>Back to templates</button>
-        <button class="btn" type="button" id="preview-select-template">Select Template</button>
+        <button class="btn btn-outline" type="button" id="preview-download-pdf">Download Sample PDF</button>
+        <button class="btn" type="button" id="preview-select-template">Use This Template</button>
       </div>
     </div>
   </div>

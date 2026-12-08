@@ -1,5 +1,81 @@
-#resume-preview { border: 0; border-top: 5px solid var(--primary-color); padding: 38px; background: var(--paper-bg); font-family: Georgia, serif; }
-#resume-preview h1 { text-align: center; font-size: 32px; letter-spacing: 0.03em; }
-#resume-preview .role, #resume-preview .contact { text-align: center; color: var(--paper-muted); }
-#resume-preview .resume-section h2 { border-bottom: 1px solid var(--paper-border); padding-bottom: 6px; margin: 22px 0 9px; font-size: 14px; color: var(--paper-ink); }
-#resume-preview p { color: var(--paper-muted); line-height: 1.65; white-space: pre-line; }
+.resume-preview.template-classic {
+  border: 1px solid #dfd8ca;
+  border-top: 6px solid #6b1229;
+  border-radius: 4px;
+  padding: 36px 40px;
+  background: #fffdf9;
+  color: #1e1a18;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.resume-preview.template-classic .resume-heading {
+  text-align: center;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 3px double #c28e26;
+}
+
+.resume-preview.template-classic h1 {
+  margin: 0;
+  color: #1d1517 !important;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume-preview.template-classic .role {
+  margin: 6px 0 8px;
+  color: #6b1229 !important;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.resume-preview.template-classic .contact {
+  margin: 0;
+  color: #5a524d !important;
+  font-size: 12.5px;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+.resume-preview.template-classic .resume-section {
+  margin-top: 18px;
+}
+
+.resume-preview.template-classic .resume-section h2 {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d5cab8;
+  color: #6b1229;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.resume-preview.template-classic .resume-section p {
+  margin: 0;
+  color: #2f2a27 !important;
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.resume-preview.template-classic .skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.resume-preview.template-classic .resume-skill {
+  padding: 3px 10px;
+  border: 1px solid #cfc4b0;
+  border-radius: 3px;
+  background: #f8f4ec;
+  color: #362e29;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-size: 11.5px;
+}
