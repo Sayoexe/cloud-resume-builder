@@ -76,6 +76,7 @@ login_result = login_user({
 })
 
 show_result("Correct Login", login_result, 200)
+SESSION_TOKEN = get_response_data(login_result).get("sessionToken")
 
 wrong_login = login_user({
     "email": TEST_EMAIL,
@@ -109,7 +110,10 @@ test_resume = {
     }
 }
 
-create_result = create_resume(test_resume)
+create_result = create_resume(
+    test_resume,
+    {"Authorization": f"Bearer {SESSION_TOKEN}"}
+)
 show_result("Create Resume", create_result, 201)
 
 if create_result["statusCode"] == 201:
@@ -134,7 +138,7 @@ if RESUME_ID:
 
     my_resumes_result = get_my_resumes({
         "ownerEmail": TEST_EMAIL
-    })
+    }, {"Authorization": f"Bearer {SESSION_TOKEN}"})
 
     show_result("View My Resumes", my_resumes_result, 200)
 
@@ -157,7 +161,7 @@ if RESUME_ID:
             "education": "BCA",
             "experience": "Fresher"
         }
-    })
+    }, {"Authorization": f"Bearer {SESSION_TOKEN}"})
 
     show_result("Update Resume", update_result, 200)
 
@@ -174,7 +178,7 @@ if RESUME_ID:
         "resumeId": RESUME_ID,
         "ownerEmail": TEST_EMAIL,
         "isPublic": True
-    })
+    }, {"Authorization": f"Bearer {SESSION_TOKEN}"})
 
     show_result("Make Resume Public", visibility_result, 200)
 
@@ -232,7 +236,7 @@ if RESUME_ID:
         "resumeId": RESUME_ID,
         "ownerEmail": TEST_EMAIL,
         "isPublic": False
-    })
+    }, {"Authorization": f"Bearer {SESSION_TOKEN}"})
 
     show_result("Make Resume Private", private_result, 200)
 
@@ -245,10 +249,10 @@ if RESUME_ID:
 
     print("\n========== 9. DELETE RESUME TESTING ==========\n")
 
-    delete_result = delete_resume({
-        "resumeId": RESUME_ID,
-        "ownerEmail": TEST_EMAIL
-    })
+    delete_result = delete_resume(
+        {"resumeId": RESUME_ID},
+        {"Authorization": f"Bearer {SESSION_TOKEN}"}
+    )
 
     show_result("Delete Resume", delete_result, 200)
 

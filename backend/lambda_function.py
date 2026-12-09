@@ -8,10 +8,14 @@ import uuid
 import traceback
 import time
 import unicodedata
+import re
 
+from email.errors import HeaderParseError
+from email.headerregistry import Address
 from decimal import Decimal
 from datetime import datetime, timezone
 from boto3.dynamodb.conditions import Attr
+from boto3.dynamodb.types import TypeSerializer
 
 
 # ==========================================
@@ -27,12 +31,21 @@ dynamodb = boto3.resource(
 
 users_table = dynamodb.Table("Users")
 resumes_table = dynamodb.Table("Resumes")
+feedback_table = dynamodb.Table("Feedback")
+dynamodb_serializer = TypeSerializer()
 
 HASH_ITERATIONS = 600000
 SESSION_TTL_SECONDS = 12 * 60 * 60
 MAX_FEEDBACK_PER_RESUME = 100
 MAX_FEEDBACK_NAME_LENGTH = 80
+MAX_FEEDBACK_EMAIL_LENGTH = 254
 MAX_FEEDBACK_COMMENT_LENGTH = 2000
+PLATFORM_FEEDBACK_CATEGORIES = frozenset({
+    "Bug Report",
+    "Feature Request",
+    "UI/UX Suggestion",
+    "General Feedback"
+})
 MAX_RESUME_ITEM_JSON_BYTES = 350 * 1024
 
 
@@ -83,6 +96,58 @@ def hash_password(password, salt):
     return password_hash.hex()
 
 
+def verify_password(user, password):
+
+    if not isinstance(user, dict) or not isinstance(password, str):
+        return False
+
+    try:
+        salt = bytes.fromhex(user["salt"])
+        stored_hash = user["passwordHash"]
+        if not isinstance(stored_hash, str):
+            return False
+        incoming_hash = hash_password(password, salt)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+    return secrets.compare_digest(incoming_hash, stored_hash)
+
+
+def serialize_dynamodb_item(item):
+
+    return {
+        name: dynamodb_serializer.serialize(value)
+        for name, value in item.items()
+    }
+
+
+def transact_authenticated_resume_write(owner_email, operation):
+
+    dynamodb.meta.client.transact_write_items(
+        TransactItems=[
+            {
+                "ConditionCheck": {
+                    "TableName": users_table.name,
+                    "Key": {
+                        "email": dynamodb_serializer.serialize(owner_email)
+                    },
+                    "ConditionExpression": (
+                        "attribute_not_exists(#accountStatus) "
+                        "OR #accountStatus = :active"
+                    ),
+                    "ExpressionAttributeNames": {
+                        "#accountStatus": "accountStatus"
+                    },
+                    "ExpressionAttributeValues": {
+                        ":active": {"S": "active"}
+                    }
+                }
+            },
+            operation
+        ]
+    )
+
+
 def create_session_token(email, password_hash):
 
     claims = {
@@ -101,7 +166,7 @@ def create_session_token(email, password_hash):
     return encoded_claims + "." + encoded_signature
 
 
-def authenticate_session(headers):
+def authenticate_session(headers, allow_deleting=False):
 
     if not isinstance(headers, dict):
         return None
@@ -141,6 +206,11 @@ def authenticate_session(headers):
         user = user_response.get("Item")
         if not user or not user.get("passwordHash"):
             return None
+        account_status = user.get("accountStatus")
+        if account_status not in (None, "active") and not (
+            allow_deleting and account_status == "deleting"
+        ):
+            return None
 
         expected_signature = hmac.new(
             bytes.fromhex(user["passwordHash"]),
@@ -173,19 +243,52 @@ def resume_without_private_fields(resume):
     }
 
 
+def is_valid_registration_email(email):
+
+    try:
+        address = Address(addr_spec=email)
+    except (HeaderParseError, TypeError, ValueError):
+        return False
+
+    return "." in address.domain
+
+
 # ==========================================
 # USER REGISTRATION
 # ==========================================
 
 def register_user(data):
 
-    email = data.get("email", "").strip().lower()
-    name = data.get("name", "").strip()
-    password = data.get("password", "")
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "All fields are required"
+        })
+
+    raw_email = data.get("email")
+    raw_name = data.get("name")
+    password = data.get("password")
+
+    if not isinstance(raw_email, str) or not isinstance(raw_name, str) or not isinstance(password, str):
+        return json_response(400, {
+            "message": "All fields are required"
+        })
+
+    email = raw_email.strip().lower()
+    name = raw_name.strip()
 
     if not email or not name or not password:
         return json_response(400, {
             "message": "All fields are required"
+        })
+
+    if re.fullmatch(r"[A-Za-z]+(?: +[A-Za-z]+)*", name) is None:
+        return json_response(400, {
+            "message": "Name must contain English letters and spaces only"
+        })
+
+    if not is_valid_registration_email(email):
+        return json_response(400, {
+            "message": "Enter a valid email address"
         })
 
     if len(password) < 8:
@@ -259,15 +362,13 @@ def login_user(data):
                 "message": "Invalid email or password"
             })
 
-        salt = bytes.fromhex(user["salt"])
+        if not verify_password(user, password):
 
-        incoming_hash = hash_password(password, salt)
+            return json_response(401, {
+                "message": "Invalid email or password"
+            })
 
-        if not secrets.compare_digest(
-            incoming_hash,
-            user["passwordHash"]
-        ):
-
+        if user.get("accountStatus") not in (None, "active"):
             return json_response(401, {
                 "message": "Invalid email or password"
             })
@@ -293,20 +394,396 @@ def login_user(data):
         })
 
 
+def get_account_profile(headers):
+
+    try:
+        email = authenticate_session(headers, allow_deleting=True)
+    except Exception:
+        print("Account profile authentication failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
+        user = users_table.get_item(
+            Key={"email": email},
+            ConsistentRead=True
+        ).get("Item")
+        if not user:
+            return json_response(401, {
+                "message": "A valid login session is required"
+            })
+
+        return json_response(200, {
+            "profile": {
+                "name": user.get("name", ""),
+                "email": user.get("email", email)
+            },
+            "deletionPending": user.get("accountStatus") == "deleting"
+        })
+    except Exception:
+        print("Account profile retrieval failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to retrieve your account information"
+        })
+
+
+def update_account_profile(data, headers):
+
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Profile update must be an object"
+        })
+
+    raw_name = data.get("name")
+    if not isinstance(raw_name, str):
+        return json_response(400, {
+            "message": "A valid full name is required"
+        })
+    name = raw_name.strip()
+    if len(name) > 120 or re.fullmatch(r"[A-Za-z]+(?: +[A-Za-z]+)*", name) is None:
+        return json_response(400, {
+            "message": "Name must contain English letters and spaces only"
+        })
+
+    try:
+        email = authenticate_session(headers)
+    except Exception:
+        print("Account profile authentication failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
+        users_table.update_item(
+            Key={"email": email},
+            UpdateExpression="SET #name = :name",
+            ConditionExpression=(
+                Attr("accountStatus").not_exists()
+                | Attr("accountStatus").eq("active")
+            ),
+            ExpressionAttributeNames={
+                "#name": "name"
+            },
+            ExpressionAttributeValues={
+                ":name": name
+            }
+        )
+        return json_response(200, {
+            "message": "Profile updated successfully",
+            "profile": {
+                "name": name,
+                "email": email
+            }
+        })
+    except users_table.meta.client.exceptions.ConditionalCheckFailedException:
+        return json_response(409, {
+            "message": "Your account is being deleted and can no longer be updated"
+        })
+    except Exception:
+        print("Account profile update failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to update your account information"
+        })
+
+
+def change_account_password(data, headers):
+
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Password update must be an object"
+        })
+
+    current_password = data.get("currentPassword")
+    new_password = data.get("newPassword")
+    confirm_password = data.get("confirmPassword")
+    if (
+        not isinstance(current_password, str)
+        or not current_password
+        or not isinstance(new_password, str)
+        or not isinstance(confirm_password, str)
+    ):
+        return json_response(400, {
+            "message": "Current password and new password fields are required"
+        })
+
+    if new_password != confirm_password:
+        return json_response(400, {
+            "message": "New password and confirmation do not match"
+        })
+
+    if len(new_password) < 8:
+        return json_response(400, {
+            "message": "New password must contain at least 8 characters"
+        })
+
+    try:
+        email = authenticate_session(headers)
+    except Exception:
+        print("Password update authentication failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
+        user = users_table.get_item(
+            Key={"email": email},
+            ConsistentRead=True
+        ).get("Item")
+        if not user or not verify_password(user, current_password):
+            return json_response(401, {
+                "message": "Current password is incorrect"
+            })
+
+        new_salt = secrets.token_bytes(16)
+        new_password_hash = hash_password(new_password, new_salt)
+        users_table.update_item(
+            Key={"email": email},
+            UpdateExpression=(
+                "SET passwordHash = :passwordHash, "
+                "salt = :salt, passwordIterations = :iterations"
+            ),
+            ConditionExpression=(
+                Attr("passwordHash").eq(user["passwordHash"])
+                & (
+                    Attr("accountStatus").not_exists()
+                    | Attr("accountStatus").eq("active")
+                )
+            ),
+            ExpressionAttributeValues={
+                ":passwordHash": new_password_hash,
+                ":salt": new_salt.hex(),
+                ":iterations": HASH_ITERATIONS
+            }
+        )
+
+        return json_response(200, {
+            "message": "Password updated successfully",
+            "sessionToken": create_session_token(email, new_password_hash)
+        })
+    except users_table.meta.client.exceptions.ConditionalCheckFailedException:
+        return json_response(409, {
+            "message": "Your account changed while the password was being updated. Please retry."
+        })
+    except Exception:
+        print("Account password update failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to update your password"
+        })
+
+
+def iter_account_resumes(owner_email):
+
+    last_evaluated_key = None
+    while True:
+        scan_arguments = {
+            "FilterExpression": Attr("ownerEmail").eq(owner_email),
+            "ConsistentRead": True
+        }
+        if last_evaluated_key:
+            scan_arguments["ExclusiveStartKey"] = last_evaluated_key
+
+        response = resumes_table.scan(**scan_arguments)
+        for resume in response.get("Items", []):
+            if (
+                isinstance(resume, dict)
+                and isinstance(resume.get("ownerEmail"), str)
+                and resume["ownerEmail"].strip().lower() == owner_email
+            ):
+                yield resume
+
+        last_evaluated_key = response.get("LastEvaluatedKey")
+        if not last_evaluated_key:
+            break
+
+
+def delete_account_feedback(owner_email):
+
+    last_evaluated_key = None
+    while True:
+        scan_arguments = {
+            "FilterExpression": Attr("userEmail").eq(owner_email),
+            "ConsistentRead": True
+        }
+        if last_evaluated_key:
+            scan_arguments["ExclusiveStartKey"] = last_evaluated_key
+
+        response = feedback_table.scan(**scan_arguments)
+        for feedback in response.get("Items", []):
+            if feedback.get("userEmail") != owner_email:
+                continue
+            feedback_id = feedback.get("feedbackId")
+            if not isinstance(feedback_id, str) or not feedback_id:
+                raise ValueError("Stored feedback has no valid key")
+            feedback_table.delete_item(
+                Key={"feedbackId": feedback_id},
+                ConditionExpression=Attr("userEmail").eq(owner_email)
+            )
+
+        last_evaluated_key = response.get("LastEvaluatedKey")
+        if not last_evaluated_key:
+            break
+
+
+def delete_account(data, headers):
+
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Account deletion request must be an object"
+        })
+
+    current_password = data.get("currentPassword")
+    confirmation = data.get("confirmation")
+    if not isinstance(current_password, str) or not current_password:
+        return json_response(400, {
+            "message": "Current password is required"
+        })
+    if confirmation != "DELETE":
+        return json_response(400, {
+            "message": "Type DELETE to confirm account deletion"
+        })
+
+    try:
+        email = authenticate_session(headers, allow_deleting=True)
+    except Exception:
+        print("Account deletion authentication failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
+        user = users_table.get_item(
+            Key={"email": email},
+            ConsistentRead=True
+        ).get("Item")
+        if not user or not verify_password(user, current_password):
+            return json_response(401, {
+                "message": "Current password is incorrect"
+            })
+
+        users_table.update_item(
+            Key={"email": email},
+            UpdateExpression="SET accountStatus = :deleting",
+            ConditionExpression=(
+                Attr("passwordHash").eq(user["passwordHash"])
+                & (
+                    Attr("accountStatus").not_exists()
+                    | Attr("accountStatus").eq("active")
+                    | Attr("accountStatus").eq("deleting")
+                )
+            ),
+            ExpressionAttributeValues={
+                ":deleting": "deleting"
+            }
+        )
+
+        for resume in iter_account_resumes(email):
+            resume_id = resume.get("resumeId")
+            if not isinstance(resume_id, str) or not resume_id:
+                raise ValueError("Owned resume has no valid key")
+            if resume.get("isPublic") is True:
+                resumes_table.update_item(
+                    Key={"resumeId": resume_id},
+                    UpdateExpression="SET isPublic = :private",
+                    ConditionExpression=Attr("ownerEmail").eq(email),
+                    ExpressionAttributeValues={
+                        ":private": False
+                    }
+                )
+
+        delete_account_feedback(email)
+
+        for resume in iter_account_resumes(email):
+            resume_id = resume.get("resumeId")
+            if not isinstance(resume_id, str) or not resume_id:
+                raise ValueError("Owned resume has no valid key")
+            resumes_table.delete_item(
+                Key={"resumeId": resume_id},
+                ConditionExpression=Attr("ownerEmail").eq(email)
+            )
+
+        users_table.delete_item(
+            Key={"email": email},
+            ConditionExpression=(
+                Attr("passwordHash").eq(user["passwordHash"])
+                & Attr("accountStatus").eq("deleting")
+            )
+        )
+
+        return json_response(200, {
+            "message": "Account deleted successfully"
+        })
+    except users_table.meta.client.exceptions.ConditionalCheckFailedException:
+        return json_response(409, {
+            "message": "Account data changed during deletion. Retry the deletion to finish cleanup."
+        })
+    except Exception:
+        print("Account deletion cleanup failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Account deletion did not finish. Retry the deletion to complete cleanup."
+        })
+
+
 # ==========================================
 # CREATE RESUME
 # ==========================================
 
-def create_resume(data):
+def create_resume(data, headers):
 
-    owner_email = data.get("ownerEmail", "").strip().lower()
-    title = data.get("title", "").strip()
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Resume request must be an object"
+        })
+
+    try:
+        owner_email = authenticate_session(headers)
+    except Exception as e:
+        print("Resume creation authentication error:", str(e))
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not owner_email:
+        return json_response(401, {
+            "message": "Log in to save your resume"
+        })
+
+    title = data.get("title")
     content = data.get("content", {})
     is_public = data.get("isPublic", False)
 
-    if not owner_email or not title:
+    if not isinstance(title, str) or not title.strip():
         return json_response(400, {
-            "message": "Owner email and title are required"
+            "message": "A resume title is required"
         })
 
     if not isinstance(is_public, bool):
@@ -323,9 +800,13 @@ def create_resume(data):
         "fullName",
         "contact",
         "summary",
+        "experience",
         "skills",
         "projects",
         "education",
+        "certifications",
+        "achievements",
+        "languages",
         "template"
     )
     content = {
@@ -340,7 +821,7 @@ def create_resume(data):
         item = {
             "resumeId": resume_id,
             "ownerEmail": owner_email,
-            "title": title,
+            "title": title.strip(),
             "content": content,
             "isPublic": is_public,
             "views": 0,
@@ -352,14 +833,29 @@ def create_resume(data):
             if field in data:
                 item[field] = data[field]
 
-        resumes_table.put_item(
-            Item=item,
-            ConditionExpression="attribute_not_exists(resumeId)"
+        transact_authenticated_resume_write(
+            owner_email,
+            {
+                "Put": {
+                    "TableName": resumes_table.name,
+                    "Item": serialize_dynamodb_item(item),
+                    "ConditionExpression": "attribute_not_exists(#resumeId)",
+                    "ExpressionAttributeNames": {
+                        "#resumeId": "resumeId"
+                    }
+                }
+            }
         )
 
         return json_response(201, {
             "message": "Resume created successfully",
-            "resumeId": resume_id
+            "resumeId": resume_id,
+            "resume": resume_without_private_fields(item)
+        })
+
+    except dynamodb.meta.client.exceptions.TransactionCanceledException:
+        return json_response(409, {
+            "message": "Resume could not be saved because the account status changed. Please retry."
         })
 
     except Exception as e:
@@ -377,19 +873,43 @@ def create_resume(data):
 # VIEW MY RESUMES
 # ==========================================
 
-def get_my_resumes(data):
+def get_my_resumes(data, headers):
 
-    owner_email = data.get("ownerEmail", "").strip().lower()
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Resume request must be an object"
+        })
+
+    try:
+        owner_email = authenticate_session(headers)
+    except Exception as e:
+        print("Get resumes authentication error:", str(e))
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
 
     if not owner_email:
+        return json_response(401, {
+            "message": "Log in to view your resumes"
+        })
+
+    requested_owner_email = data.get("ownerEmail")
+    if not isinstance(requested_owner_email, str) or not requested_owner_email.strip():
         return json_response(400, {
             "message": "Owner email is required"
+        })
+
+    if requested_owner_email.strip().lower() != owner_email:
+        return json_response(403, {
+            "message": "Owner email does not match the authenticated user"
         })
 
     try:
 
         response = resumes_table.scan(
-            FilterExpression=Attr("ownerEmail").eq(owner_email)
+            FilterExpression=Attr("ownerEmail").eq(owner_email),
+            ConsistentRead=True
         )
 
         items = response.get("Items", [])
@@ -398,7 +918,8 @@ def get_my_resumes(data):
 
             response = resumes_table.scan(
                 FilterExpression=Attr("ownerEmail").eq(owner_email),
-                ExclusiveStartKey=response["LastEvaluatedKey"]
+                ExclusiveStartKey=response["LastEvaluatedKey"],
+                ConsistentRead=True
             )
 
             items.extend(response.get("Items", []))
@@ -424,15 +945,19 @@ def get_my_resumes(data):
 # UPDATE RESUME
 # ==========================================
 
-def update_resume(data):
+def update_resume(data, headers):
 
-    resume_id = data.get("resumeId", "")
-    owner_email = data.get("ownerEmail", "").strip().lower()
-
-    if not resume_id or not owner_email:
+    if not isinstance(data, dict):
         return json_response(400, {
-            "message": "Resume ID and owner email are required"
+            "message": "Resume update must be an object"
         })
+
+    raw_resume_id = data.get("resumeId")
+    if not isinstance(raw_resume_id, str) or not raw_resume_id.strip():
+        return json_response(400, {
+            "message": "A valid resume ID is required"
+        })
+    resume_id = raw_resume_id.strip()
 
     title = data.get("title")
     content = data.get("content")
@@ -472,6 +997,20 @@ def update_resume(data):
         })
 
     try:
+        owner_email = authenticate_session(headers)
+    except Exception:
+        print("Resume update authentication failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not owner_email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
 
         update_parts = []
         expression_values = {}
@@ -508,19 +1047,29 @@ def update_resume(data):
             timezone.utc
         ).isoformat()
 
-        resumes_table.update_item(
-            Key={"resumeId": resume_id},
-            UpdateExpression="SET " + ", ".join(update_parts),
-            ConditionExpression=Attr("ownerEmail").eq(owner_email),
-            ExpressionAttributeNames=expression_names,
-            ExpressionAttributeValues=expression_values
+        expression_names["#ownerEmail"] = "ownerEmail"
+        transact_authenticated_resume_write(
+            owner_email,
+            {
+                "Update": {
+                    "TableName": resumes_table.name,
+                    "Key": serialize_dynamodb_item({"resumeId": resume_id}),
+                    "UpdateExpression": "SET " + ", ".join(update_parts),
+                    "ConditionExpression": "#ownerEmail = :ownerEmail",
+                    "ExpressionAttributeNames": expression_names,
+                    "ExpressionAttributeValues": serialize_dynamodb_item({
+                        **expression_values,
+                        ":ownerEmail": owner_email
+                    })
+                }
+            }
         )
 
         return json_response(200, {
             "message": "Resume updated successfully"
         })
 
-    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
+    except dynamodb.meta.client.exceptions.TransactionCanceledException:
 
         return json_response(404, {
             "message": "Resume not found or access denied"
@@ -541,21 +1090,62 @@ def update_resume(data):
 # DELETE RESUME
 # ==========================================
 
-def delete_resume(data):
+def delete_resume(data, headers):
 
-    resume_id = data.get("resumeId", "")
-    owner_email = data.get("ownerEmail", "").strip().lower()
-
-    if not resume_id or not owner_email:
+    if not isinstance(data, dict):
         return json_response(400, {
-            "message": "Resume ID and owner email are required"
+            "message": "A valid resume ID is required"
+        })
+
+    raw_resume_id = data.get("resumeId")
+    if not isinstance(raw_resume_id, str):
+        return json_response(400, {
+            "message": "A valid resume ID is required"
+        })
+
+    resume_id = raw_resume_id.strip()
+    if not resume_id or len(resume_id) > 256:
+        return json_response(400, {
+            "message": "A valid resume ID is required"
         })
 
     try:
+        owner_email = authenticate_session(headers)
+    except Exception as e:
+        print("Resume deletion authentication error:", str(e))
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not owner_email:
+        return json_response(401, {
+            "message": "Log in to delete this resume"
+        })
+
+    try:
+        response = resumes_table.get_item(
+            Key={"resumeId": resume_id},
+            ConsistentRead=True
+        )
+        resume = response.get("Item")
+        if not resume:
+            return json_response(404, {
+                "message": "Resume not found"
+            })
+
+        stored_owner = resume.get("ownerEmail")
+        if (
+            not isinstance(stored_owner, str)
+            or stored_owner.strip().lower() != owner_email
+        ):
+            return json_response(403, {
+                "message": "You do not own this resume"
+            })
 
         resumes_table.delete_item(
             Key={"resumeId": resume_id},
-            ConditionExpression=Attr("ownerEmail").eq(owner_email)
+            ConditionExpression=Attr("ownerEmail").eq(stored_owner)
         )
 
         return json_response(200, {
@@ -563,19 +1153,41 @@ def delete_resume(data):
         })
 
     except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
+        try:
+            latest = resumes_table.get_item(
+                Key={"resumeId": resume_id},
+                ConsistentRead=True
+            ).get("Item")
+        except Exception as e:
+            print("Resume deletion recheck error:", str(e))
+            traceback.print_exc()
+            return json_response(500, {
+                "message": "Resume deletion failed"
+            })
 
-        return json_response(404, {
-            "message": "Resume not found or access denied"
+        if not latest:
+            return json_response(404, {
+                "message": "Resume not found"
+            })
+
+        latest_owner = latest.get("ownerEmail")
+        if (
+            not isinstance(latest_owner, str)
+            or latest_owner.strip().lower() != owner_email
+        ):
+            return json_response(403, {
+                "message": "You do not own this resume"
+            })
+
+        return json_response(500, {
+            "message": "Resume deletion failed. Please try again."
         })
 
     except Exception as e:
-
         print("Delete resume error:", str(e))
         traceback.print_exc()
-
         return json_response(500, {
-            "message": "Resume deletion failed",
-            "error": str(e)
+            "message": "Resume deletion failed"
         })
 
 
@@ -583,16 +1195,20 @@ def delete_resume(data):
 # SET RESUME PUBLIC / PRIVATE
 # ==========================================
 
-def set_resume_visibility(data):
+def set_resume_visibility(data, headers):
 
-    resume_id = data.get("resumeId", "")
-    owner_email = data.get("ownerEmail", "").strip().lower()
-    is_public = data.get("isPublic")
-
-    if not resume_id or not owner_email:
+    if not isinstance(data, dict):
         return json_response(400, {
-            "message": "Resume ID and owner email are required"
+            "message": "Visibility update must be an object"
         })
+
+    raw_resume_id = data.get("resumeId")
+    if not isinstance(raw_resume_id, str) or not raw_resume_id.strip():
+        return json_response(400, {
+            "message": "A valid resume ID is required"
+        })
+    resume_id = raw_resume_id.strip()
+    is_public = data.get("isPublic")
 
     if not isinstance(is_public, bool):
         return json_response(400, {
@@ -600,14 +1216,39 @@ def set_resume_visibility(data):
         })
 
     try:
+        owner_email = authenticate_session(headers)
+    except Exception:
+        print("Resume visibility authentication failed")
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
 
-        resumes_table.update_item(
-            Key={"resumeId": resume_id},
-            UpdateExpression="SET isPublic = :visibility, updatedAt = :updatedAt",
-            ConditionExpression=Attr("ownerEmail").eq(owner_email),
-            ExpressionAttributeValues={
-                ":visibility": is_public,
-                ":updatedAt": datetime.now(timezone.utc).isoformat()
+    if not owner_email:
+        return json_response(401, {
+            "message": "A valid login session is required"
+        })
+
+    try:
+        transact_authenticated_resume_write(
+            owner_email,
+            {
+                "Update": {
+                    "TableName": resumes_table.name,
+                    "Key": serialize_dynamodb_item({"resumeId": resume_id}),
+                    "UpdateExpression": (
+                        "SET isPublic = :visibility, updatedAt = :updatedAt"
+                    ),
+                    "ConditionExpression": "#ownerEmail = :ownerEmail",
+                    "ExpressionAttributeNames": {
+                        "#ownerEmail": "ownerEmail"
+                    },
+                    "ExpressionAttributeValues": serialize_dynamodb_item({
+                        ":visibility": is_public,
+                        ":updatedAt": datetime.now(timezone.utc).isoformat(),
+                        ":ownerEmail": owner_email
+                    })
+                }
             }
         )
 
@@ -615,7 +1256,7 @@ def set_resume_visibility(data):
             "message": "Resume visibility updated"
         })
 
-    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
+    except dynamodb.meta.client.exceptions.TransactionCanceledException:
 
         return json_response(404, {
             "message": "Resume not found or access denied"
@@ -657,10 +1298,31 @@ def get_public_resumes():
 
             items.extend(response.get("Items", []))
 
+        owner_is_active = {}
+        visible_items = []
+        for item in items:
+            owner_email = item.get("ownerEmail")
+            if not isinstance(owner_email, str) or not owner_email.strip():
+                continue
+            owner_email = owner_email.strip().lower()
+            if owner_email not in owner_is_active:
+                owner = users_table.get_item(
+                    Key={"email": owner_email},
+                    ConsistentRead=True
+                ).get("Item")
+                owner_is_active[owner_email] = bool(
+                    owner and owner.get("accountStatus") in (None, "active")
+                )
+            if owner_is_active[owner_email]:
+                visible_items.append(item)
+
         return json_response(200, {
             "message": "Public resumes retrieved successfully",
-            "count": len(items),
-            "resumes": [resume_without_private_fields(item) for item in items]
+            "count": len(visible_items),
+            "resumes": [
+                resume_without_private_fields(item)
+                for item in visible_items
+            ]
         })
 
     except Exception as e:
@@ -671,6 +1333,115 @@ def get_public_resumes():
         return json_response(500, {
             "message": "Unable to retrieve public resumes",
             "error": str(e)
+        })
+
+
+def submit_platform_feedback(data, headers):
+
+    if not isinstance(data, dict):
+        return json_response(400, {
+            "message": "Feedback submission must be an object"
+        })
+
+    try:
+        email = authenticate_session(headers)
+    except Exception as e:
+        print("Platform feedback authentication error:", str(e))
+        return json_response(500, {
+            "message": "Unable to verify your account"
+        })
+
+    if not email:
+        return json_response(401, {
+            "message": "Log in to submit feedback"
+        })
+
+    raw_name = data.get("name")
+    raw_email = data.get("email")
+    category = data.get("category")
+    rating = data.get("rating")
+    message = data.get("message")
+
+    if not isinstance(raw_name, str) or not isinstance(raw_email, str):
+        return json_response(400, {
+            "message": "Full name and email address are required"
+        })
+
+    name = sanitize_feedback_text(raw_name)
+    submitted_email = raw_email.strip()
+    if (
+        not name
+        or len(name) > MAX_FEEDBACK_NAME_LENGTH
+        or "\n" in name
+        or "\t" in name
+    ):
+        return json_response(400, {
+            "message": "Name must contain 1 to 80 characters"
+        })
+
+    if (
+        not submitted_email
+        or len(submitted_email) > MAX_FEEDBACK_EMAIL_LENGTH
+        or not is_valid_registration_email(submitted_email)
+    ):
+        return json_response(400, {
+            "message": "Enter a valid contact email address"
+        })
+
+    if not isinstance(category, str) or category.strip() not in PLATFORM_FEEDBACK_CATEGORIES:
+        return json_response(400, {
+            "message": "Choose a valid feedback category"
+        })
+
+    if type(rating) is not int or not 1 <= rating <= 5:
+        return json_response(400, {
+            "message": "Rating must be a whole number from 1 to 5"
+        })
+
+    if not isinstance(message, str):
+        return json_response(400, {
+            "message": "Feedback message is required"
+        })
+    message = sanitize_feedback_text(message)
+    if not message or len(message) > MAX_FEEDBACK_COMMENT_LENGTH:
+        return json_response(400, {
+            "message": "Feedback must contain 1 to 2000 characters"
+        })
+
+    submitted_at = datetime.now(timezone.utc).isoformat()
+    feedback_id = str(uuid.uuid4())
+    entry = {
+        "feedbackId": feedback_id,
+        "userEmail": email,
+        "submittedName": name,
+        "submittedEmail": submitted_email,
+        "category": category.strip(),
+        "rating": rating,
+        "message": message,
+        "submittedAt": submitted_at
+    }
+
+    try:
+        feedback_table.put_item(
+            Item=entry,
+            ConditionExpression="attribute_not_exists(feedbackId)"
+        )
+
+        return json_response(201, {
+            "message": "Feedback submitted successfully",
+            "feedbackId": feedback_id,
+            "submittedAt": submitted_at
+        })
+
+    except feedback_table.meta.client.exceptions.ConditionalCheckFailedException:
+        return json_response(409, {
+            "message": "Feedback could not be saved. Please try again"
+        })
+    except Exception as e:
+        print("Platform feedback submission error:", str(e))
+        traceback.print_exc()
+        return json_response(500, {
+            "message": "Unable to submit feedback"
         })
 
 
@@ -987,6 +1758,7 @@ def increment_resume_view(data):
         resumes_table.update_item(
             Key={"resumeId": resume_id},
             UpdateExpression="SET #views = if_not_exists(#views, :zero) + :one",
+            ConditionExpression=Attr("isPublic").eq(True),
             ExpressionAttributeNames={
                 "#views": "views"
             },
@@ -998,6 +1770,11 @@ def increment_resume_view(data):
 
         return json_response(200, {
             "message": "View count updated successfully"
+        })
+
+    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
+        return json_response(404, {
+            "message": "Resume is no longer available"
         })
 
     except Exception as e:
@@ -1054,13 +1831,47 @@ def lambda_handler(event, context):
         routes = {
             ("POST", "/register"): lambda: register_user(data),
             ("POST", "/login"): lambda: login_user(data),
-            ("POST", "/resumes"): lambda: create_resume(data),
-            ("GET", "/resumes/my"): lambda: get_my_resumes(data),
-            ("PUT", "/resumes/update"): lambda: update_resume(data),
-            ("DELETE", "/resumes/delete"): lambda: delete_resume(data),
-            ("PUT", "/resumes/visibility"): lambda: set_resume_visibility(data),
+            ("GET", "/account/profile"): lambda: get_account_profile(
+                event.get("headers") or {}
+            ),
+            ("PUT", "/account/profile"): lambda: update_account_profile(
+                data,
+                event.get("headers") or {}
+            ),
+            ("PUT", "/account/password"): lambda: change_account_password(
+                data,
+                event.get("headers") or {}
+            ),
+            ("DELETE", "/account"): lambda: delete_account(
+                data,
+                event.get("headers") or {}
+            ),
+            ("POST", "/resumes"): lambda: create_resume(
+                data,
+                event.get("headers") or {}
+            ),
+            ("GET", "/resumes/my"): lambda: get_my_resumes(
+                data,
+                event.get("headers") or {}
+            ),
+            ("PUT", "/resumes/update"): lambda: update_resume(
+                data,
+                event.get("headers") or {}
+            ),
+            ("DELETE", "/resumes/delete"): lambda: delete_resume(
+                data,
+                event.get("headers") or {}
+            ),
+            ("PUT", "/resumes/visibility"): lambda: set_resume_visibility(
+                data,
+                event.get("headers") or {}
+            ),
             ("GET", "/resumes/public"): lambda: get_public_resumes(),
-            ("POST", "/resumes/feedback"): lambda: submit_resume_feedback(data),
+            ("POST", "/resumes/feedback"): lambda: (
+                submit_platform_feedback(data, event.get("headers") or {})
+                if isinstance(data, dict) and data.get("feedbackType") == "platform"
+                else submit_resume_feedback(data)
+            ),
             ("GET", "/resumes/feedback"): lambda: get_resume_feedback(
                 data,
                 event.get("headers") or {}

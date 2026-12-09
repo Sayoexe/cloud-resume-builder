@@ -10,7 +10,17 @@ async function apiRequest(endpoint, method = "GET", body = null) {
     }
   };
 
-  if (endpoint.startsWith("/resumes/feedback")) {
+  const route = endpoint.split("?")[0];
+  if (
+    route === "/resumes"
+    || route === "/resumes/update"
+    || route === "/resumes/visibility"
+    || route === "/resumes/delete"
+    || route === "/resumes/my"
+    || route.startsWith("/resumes/feedback")
+    || route === "/account"
+    || route.startsWith("/account/")
+  ) {
     const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
     if (currentUser && typeof currentUser.sessionToken === "string") {
       options.headers.Authorization = `Bearer ${currentUser.sessionToken}`;

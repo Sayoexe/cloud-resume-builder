@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="application-name" content="CloudFolio">
+  <meta property="og:site_name" content="CloudFolio">
+  <meta name="theme-color" content="#10141b">
+  <title>Feedback | CloudFolio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
+  <script>
+    const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
+    document.documentElement.setAttribute(
+      'data-theme',
+      ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark'
+    );
+  </script>
+  <link rel="stylesheet" href="CSS/style.css">
+  <script defer src="JS/navbar.js"></script>
+</head>
+<body data-auth-required="true" data-auth-redirect="login.html">
+  <div id="site-nav-root"></div>
+  <main class="container feedback-page">
+    <header class="feedback-page-header">
+      <div>
+        <span class="eyebrow">CloudFolio community</span>
+        <h1>We Value Your Feedback</h1>
+        <p>Help us improve CloudFolio by sharing your thoughts and suggestions.</p>
+      </div>
+      <a class="btn btn-outline feedback-back-link" href="dashboard.html">
+        <span aria-hidden="true">←</span> Back to Dashboard
+      </a>
+    </header>
+
+    <section class="card feedback-card" aria-label="Feedback form">
+      <form class="platform-feedback-form" id="feedback-form" novalidate>
+        <div class="feedback-form-grid">
+          <label class="feedback-field" for="feedback-name">
+            Full Name
+            <input id="feedback-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Your full name" required>
+            <span class="feedback-field-hint">You can edit the name shown with your feedback.</span>
+          </label>
+
+          <label class="feedback-field" for="feedback-email">
+            Email Address
+            <input id="feedback-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+            <span class="feedback-field-hint">You can edit the contact email shown with your feedback.</span>
+          </label>
+
+          <label class="feedback-field" for="feedback-category">
+            Feedback Category
+            <select id="feedback-category" name="category" required>
+              <option value="">Choose a category</option>
+              <option value="Bug Report">Bug Report</option>
+              <option value="Feature Request">Feature Request</option>
+              <option value="UI/UX Suggestion">UI/UX Suggestion</option>
+              <option value="General Feedback">General Feedback</option>
+            </select>
+          </label>
+
+          <fieldset class="platform-feedback-rating" id="feedback-rating" aria-describedby="feedback-rating-hint">
+            <legend>Rating</legend>
+            <div class="platform-feedback-stars">
+              <label class="feedback-star" for="feedback-rating-1">
+                <input id="feedback-rating-1" name="rating" type="radio" value="1" required>
+                <span aria-hidden="true">★</span><span class="sr-only">1 star</span>
+              </label>
+              <label class="feedback-star" for="feedback-rating-2">
+                <input id="feedback-rating-2" name="rating" type="radio" value="2" required>
+                <span aria-hidden="true">★</span><span class="sr-only">2 stars</span>
+              </label>
+              <label class="feedback-star" for="feedback-rating-3">
+                <input id="feedback-rating-3" name="rating" type="radio" value="3" required>
+                <span aria-hidden="true">★</span><span class="sr-only">3 stars</span>
+              </label>
+              <label class="feedback-star" for="feedback-rating-4">
+                <input id="feedback-rating-4" name="rating" type="radio" value="4" required>
+                <span aria-hidden="true">★</span><span class="sr-only">4 stars</span>
+              </label>
+              <label class="feedback-star" for="feedback-rating-5">
+                <input id="feedback-rating-5" name="rating" type="radio" value="5" required>
+                <span aria-hidden="true">★</span><span class="sr-only">5 stars</span>
+              </label>
+            </div>
+            <span class="feedback-field-hint" id="feedback-rating-hint">Choose from 1 to 5 stars.</span>
+          </fieldset>
+
+          <label class="feedback-field feedback-field-wide" for="feedback-message">
+            Feedback Message
+            <textarea id="feedback-message" name="message" rows="6" maxlength="2000" placeholder="Tell us what is working well or what we could improve." required></textarea>
+            <span class="feedback-field-hint">Please keep your message under 2,000 characters.</span>
+          </label>
+        </div>
+
+        <div class="feedback-form-footer">
+          <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+          <button class="btn feedback-submit" type="submit">
+            <span data-submit-label>Share Feedback</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script src="JS/app.js"></script>
+  <script src="JS/feedback.js"></script>
+</body>
+</html>
