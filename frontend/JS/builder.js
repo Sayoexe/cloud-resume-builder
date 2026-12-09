@@ -235,11 +235,18 @@ async function saveResume() {
       });
     } else {
       const result = await apiRequest("/resumes", "POST", payload);
-      resumeId = result.resumeId || (result.resume && result.resume.resumeId);
+      const savedResume = result.resume && typeof result.resume === "object"
+        ? result.resume
+        : null;
+      resumeId = result.resumeId || (savedResume && savedResume.resumeId);
       if (!resumeId) throw new Error("The server did not return the saved resume ID.");
+      updateLocalResumeCache(savedResume || payload, resumeId);
     }
 
-    updateLocalResumeCache(payload, resumeId);
+    if (editingResumeId) {
+      updateLocalResumeCache(payload, resumeId);
+    }
+
     showBuilderMessage(editingResumeId ? "Your resume has been updated." : "Your resume has been saved.", "success");
     if (!editingResumeId) {
       window.location.href = "dashboard.html";

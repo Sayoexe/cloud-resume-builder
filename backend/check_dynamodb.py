@@ -23,6 +23,10 @@ try:
     resumes.load()
     print("Resumes table:", resumes.table_status)
 
+    feedback = dynamodb.Table("Feedback")
+    feedback.load()
+    print("Feedback table:", feedback.table_status)
+
     print("\nDynamoDB connection successful!")
 
 except Exception as e:

@@ -61,6 +61,21 @@
     <div id="dash-modal" class="card viewer-modal"></div>
   </div>
 
+  <dialog id="delete-resume-dialog" class="delete-resume-dialog" aria-labelledby="delete-resume-title" aria-describedby="delete-resume-description">
+    <div class="delete-resume-dialog-card">
+      <span class="eyebrow">Resume management</span>
+      <h2 id="delete-resume-title">Delete this resume?</h2>
+      <p id="delete-resume-description">Are you sure you want to permanently delete this resume? This action cannot be undone.</p>
+      <p class="delete-resume-status" id="delete-resume-status" role="status" aria-live="polite"></p>
+      <div class="delete-resume-dialog-actions">
+        <button class="btn btn-outline" type="button" data-delete-resume-cancel>Cancel</button>
+        <button class="btn delete-resume-confirm" type="button" data-delete-resume-confirm>
+          <span data-delete-resume-confirm-label>Yes, Delete</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="JS/app.js"></script>
   <script>
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
@@ -71,6 +86,16 @@
 
     let resumesList = [];
     let currentFilter = 'all';
+    let resumeLoadError = '';
+    let pendingDeleteResumeId = '';
+    let isDeletingResume = false;
+
+    const deleteResumeDialog = document.getElementById('delete-resume-dialog');
+    const deleteResumeStatus = document.getElementById('delete-resume-status');
+    const deleteResumeCancelButton = deleteResumeDialog.querySelector('[data-delete-resume-cancel]');
+    const deleteResumeConfirmButton = deleteResumeDialog.querySelector('[data-delete-resume-confirm]');
+    const deleteResumeConfirmLabel = deleteResumeDialog.querySelector('[data-delete-resume-confirm-label]');
+    const defaultDeleteResumeConfirmLabel = deleteResumeConfirmLabel.textContent;
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -81,10 +106,29 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getResumeId(resume) {
+      return [resume.resumeId, resume.id].find(value =>
+        typeof value === 'string' && value.trim()
+      ) || '';
+    }
+
     function getResumeTime(r) {
       const raw = r.createdAt || r.updatedAt || '';
       const parsed = raw ? Date.parse(raw) : NaN;
       return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function formatResumeCreatedAt(resume) {
+      const timestamp = typeof resume.createdAt === 'string'
+        ? Date.parse(resume.createdAt)
+        : NaN;
+      return Number.isFinite(timestamp)
+        ? new Date(timestamp).toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        })
+        : 'Date unavailable';
     }
 
     function drawDashboardList() {
@@ -93,7 +137,11 @@
       const sortMode = document.getElementById('dashboard-sort').value;
 
       if (!resumesList.length) {
-        container.innerHTML = `<div class="card empty-state"><span class="brand-mark" aria-hidden="true"></span><h3>Your next resume starts here</h3><p class="muted" style="margin:8px 0 16px;">Create a polished resume and track it from this workspace.</p><a class="btn" href="templates.html">Create resume</a></div>`;
+        if (resumeLoadError) {
+          container.innerHTML = `<div class="card empty-state" role="alert"><h3>Unable to load your resumes</h3><p class="muted">${escapeHtml(resumeLoadError)}</p><button class="btn btn-outline" type="button" data-retry-resumes>Try again</button></div>`;
+          return;
+        }
+        container.innerHTML = `<div class="card empty-state"><span class="brand-mark" aria-hidden="true"></span><h3>You haven't created any resumes yet.</h3><p class="muted" style="margin:8px 0 16px;">Create a resume to keep it here, whether you share it publicly or keep it private.</p><a class="btn" href="templates.html">Create resume</a></div>`;
         return;
       }
 
@@ -138,29 +186,108 @@
         return;
       }
 
-      container.innerHTML = filtered.map(({ r, originalIndex }) => `
-        <article class="card resume-row">
-          <div class="resume-row-info">
-            <div class="resume-title-row">
-              <h3>${escapeHtml(r.title || r.name || 'Untitled Resume')}</h3>
-              <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span>
+      container.innerHTML = filtered.map(({ r, originalIndex }) => {
+        const resumeId = getResumeId(r);
+        const title = r.title || r.name || 'Untitled Resume';
+        const escapedTitle = escapeHtml(title);
+
+        return `
+          <article class="card resume-row">
+            <div class="resume-row-info">
+              <div class="resume-title-row">
+                <h3>${escapedTitle}</h3>
+                <span class="badge ${r.isPublic ? 'badge-public' : 'badge-private'}">${r.isPublic ? 'Public' : 'Private'}</span>
+              </div>
+              <div class="resume-meta">
+                <span>${escapeHtml(r.role || 'Role')}</span>
+                <span>·</span>
+                <span>Created ${escapeHtml(formatResumeCreatedAt(r))}</span>
+                <span>·</span>
+                <span>${Number(r.views) || 0} ${(Number(r.views) || 0) === 1 ? 'view' : 'views'}</span>
+              </div>
             </div>
-            <div class="resume-meta">
-              <span>${escapeHtml(r.role || 'Role')}</span>
-              <span>·</span>
-              <span>${Number(r.views) || 0} ${(Number(r.views) || 0) === 1 ? 'view' : 'views'}</span>
+            <div class="resume-actions">
+              <button class="btn btn-outline btn-sm" onclick="previewMyResume(${originalIndex})">Preview</button>
+              ${resumeId ? `<a class="btn btn-outline btn-sm" href="builder.html?resumeId=${encodeURIComponent(resumeId)}">Edit</a><a class="btn btn-outline btn-sm" href="templates.html?resumeId=${encodeURIComponent(resumeId)}">Change template</a>` : ''}
+              ${r.isPublic && resumeId ? `<button class="btn btn-outline btn-sm" onclick="viewResumeFeedback(${originalIndex})">Feedback</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="toggleVisibility(${originalIndex})">
+                Switch to ${r.isPublic ? 'Private' : 'Public'}
+              </button>
+              ${resumeId ? `
+                <button class="btn btn-outline btn-sm resume-delete-button" type="button" data-delete-resume="${escapeHtml(resumeId)}" aria-label="Delete ${escapedTitle}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>
+                  </svg>
+                  <span>Delete</span>
+                </button>` : ''}
             </div>
-          </div>
-          <div class="resume-actions">
-            <button class="btn btn-outline btn-sm" onclick="previewMyResume(${originalIndex})">Preview</button>
-            ${r.resumeId || r.id ? `<a class="btn btn-outline btn-sm" href="builder.html?resumeId=${encodeURIComponent(r.resumeId || r.id)}">Edit</a><a class="btn btn-outline btn-sm" href="templates.html?resumeId=${encodeURIComponent(r.resumeId || r.id)}">Change template</a>` : ''}
-            ${r.isPublic && (r.resumeId || r.id) ? `<button class="btn btn-outline btn-sm" onclick="viewResumeFeedback(${originalIndex})">Feedback</button>` : ''}
-            <button class="btn btn-outline btn-sm" onclick="toggleVisibility(${originalIndex})">
-              Switch to ${r.isPublic ? 'Private' : 'Public'}
-            </button>
-          </div>
-        </article>
-      `).join('');
+          </article>`;
+      }).join('');
+    }
+
+    function updateDashboardSummary() {
+      document.getElementById('resume-count').innerText = resumesList.length;
+      document.getElementById('public-count').innerText = resumesList.filter(r => r.isPublic).length;
+      document.getElementById('view-count').innerText = resumesList.reduce(
+        (sum, resume) => sum + (Number(resume.views) || 0),
+        0
+      );
+      drawDashboardList();
+    }
+
+    function openDeleteResumeDialog(resumeId) {
+      if (!resumeId || isDeletingResume) return;
+      const resume = resumesList.find(item => getResumeId(item) === resumeId);
+      if (!resume) {
+        showToast('This resume is no longer available. Refresh the dashboard and try again.', 'error');
+        return;
+      }
+
+      pendingDeleteResumeId = resumeId;
+      deleteResumeStatus.className = 'delete-resume-status';
+      deleteResumeStatus.textContent = '';
+      deleteResumeDialog.showModal();
+    }
+
+    async function confirmDeleteResume() {
+      const resumeId = pendingDeleteResumeId;
+      if (!resumeId || isDeletingResume) return;
+
+      isDeletingResume = true;
+      deleteResumeConfirmButton.disabled = true;
+      deleteResumeCancelButton.disabled = true;
+      deleteResumeConfirmLabel.textContent = 'Deleting...';
+      deleteResumeStatus.className = 'delete-resume-status';
+      deleteResumeStatus.textContent = 'Deleting resume...';
+
+      try {
+        await apiRequest('/resumes/delete', 'DELETE', { resumeId });
+      } catch (error) {
+        const message = error && Number.isInteger(error.status) && error.message
+          ? error.message
+          : 'Could not delete this resume. Please try again.';
+        deleteResumeStatus.className = 'delete-resume-status error';
+        deleteResumeStatus.textContent = message;
+        showToast(message, 'error');
+        return;
+      } finally {
+        isDeletingResume = false;
+        deleteResumeConfirmButton.disabled = false;
+        deleteResumeCancelButton.disabled = false;
+        deleteResumeConfirmLabel.textContent = defaultDeleteResumeConfirmLabel;
+      }
+
+      resumesList = resumesList.filter(item => getResumeId(item) !== resumeId);
+      try {
+        localStorage.setItem('all_resumes', JSON.stringify(resumesList));
+      } catch (error) {
+        console.error('Resume deleted, but the local resume cache could not be updated:', error);
+      }
+      updateDashboardSummary();
+      pendingDeleteResumeId = '';
+      deleteResumeStatus.textContent = '';
+      if (deleteResumeDialog.open) deleteResumeDialog.close();
+      showToast('Resume deleted successfully!', 'success');
     }
 
     function resetDashboardFilters() {
@@ -299,25 +426,22 @@
     async function render() {
       if (!user || !user.email) return;
       try {
-        const data = await apiRequest(
-          `/resumes/my?ownerEmail=${encodeURIComponent(user.email)}`,
-          'GET'
-        );
+        const endpoint = `/resumes/my?ownerEmail=${encodeURIComponent(user.email)}`;
+        const data = await apiRequest(endpoint, 'GET');
         const rawList = Array.isArray(data) ? data : (data.resumes || []);
         resumesList = rawList.filter(r =>
           (r.ownerEmail || r.email || '').toLowerCase() === user.email.toLowerCase()
         );
+        resumeLoadError = '';
         localStorage.setItem('all_resumes', JSON.stringify(resumesList));
       } catch (err) {
         console.error('Failed to fetch resumes from AWS:', err);
-        resumesList = [];
+        resumeLoadError = err instanceof Error
+          ? err.message
+          : 'Please try again in a moment.';
       }
 
-      document.getElementById('resume-count').innerText = resumesList.length;
-      document.getElementById('public-count').innerText = resumesList.filter(r => r.isPublic).length;
-      document.getElementById('view-count').innerText = resumesList.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
-
-      drawDashboardList();
+      updateDashboardSummary();
     }
 
     async function toggleVisibility(index) {
@@ -340,6 +464,37 @@
         showToast('Could not update visibility: ' + err.message, 'error');
       }
     }
+
+    document.getElementById('my-list').addEventListener('click', event => {
+      const retryButton = event.target.closest('[data-retry-resumes]');
+      if (retryButton) {
+        render();
+        return;
+      }
+
+      const deleteButton = event.target.closest('[data-delete-resume]');
+      if (deleteButton) {
+        openDeleteResumeDialog(deleteButton.getAttribute('data-delete-resume'));
+      }
+    });
+    deleteResumeCancelButton.addEventListener('click', () => {
+      if (!isDeletingResume) deleteResumeDialog.close();
+    });
+    deleteResumeConfirmButton.addEventListener('click', confirmDeleteResume);
+    deleteResumeDialog.addEventListener('cancel', event => {
+      if (isDeletingResume) event.preventDefault();
+    });
+    deleteResumeDialog.addEventListener('close', () => {
+      if (isDeletingResume) return;
+      pendingDeleteResumeId = '';
+      deleteResumeStatus.className = 'delete-resume-status';
+      deleteResumeStatus.textContent = '';
+    });
+    deleteResumeDialog.addEventListener('click', event => {
+      if (event.target === deleteResumeDialog && !isDeletingResume) {
+        deleteResumeDialog.close();
+      }
+    });
 
     document.querySelectorAll('.filter-tab').forEach(tab => {
       tab.addEventListener('click', () => {
