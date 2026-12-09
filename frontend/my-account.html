@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="application-name" content="CloudFolio">
+  <meta property="og:site_name" content="CloudFolio">
+  <meta name="theme-color" content="#10141b">
+  <title>My Account | CloudFolio</title>
+  <meta name="description" content="Manage your CloudFolio profile, password, and account security.">
+  <link rel="icon" type="image/svg+xml" href="assets/cloudfolio-favicon.svg">
+  <script>
+    const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
+    document.documentElement.setAttribute(
+      'data-theme',
+      ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark'
+    );
+  </script>
+  <link rel="stylesheet" href="CSS/style.css">
+  <link rel="stylesheet" href="CSS/my-account.css">
+  <script defer src="JS/navbar.js"></script>
+</head>
+<body data-auth-required="true" data-auth-redirect="login.html">
+  <div id="site-nav-root"></div>
+  <main class="container account-page">
+    <header class="account-heading">
+      <div>
+        <span class="eyebrow">Account settings</span>
+        <h1>My Account</h1>
+        <p>Manage your profile and keep your CloudFolio account secure.</p>
+      </div>
+      <a class="btn btn-outline" href="dashboard.html">Back to dashboard</a>
+    </header>
+
+    <section class="account-card card" aria-labelledby="account-profile-title">
+      <div class="account-card-heading">
+        <span class="account-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M5 21a7 7 0 0 1 14 0"></path>
+          </svg>
+        </span>
+        <div>
+          <h2 id="account-profile-title">Account information</h2>
+          <p>Your profile is connected to your authenticated CloudFolio account.</p>
+        </div>
+      </div>
+      <form id="account-profile-form" class="account-form" novalidate>
+        <div class="account-form-grid">
+          <div class="account-field">
+            <label for="account-name">Full name</label>
+            <input id="account-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="account-profile-status">
+          </div>
+          <div class="account-field">
+            <label for="account-email">Email address</label>
+            <input id="account-email" name="email" type="email" autocomplete="email" readonly aria-describedby="account-email-help">
+            <span class="account-field-help" id="account-email-help">Your email address is used for sign-in and cannot be changed here.</span>
+          </div>
+        </div>
+        <div class="account-form-footer">
+          <p class="account-status" id="account-profile-status" role="status" aria-live="polite"></p>
+          <button class="btn" type="submit" id="save-profile-button">Save changes</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="account-card card" aria-labelledby="account-password-title">
+      <div class="account-card-heading">
+        <span class="account-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path>
+          </svg>
+        </span>
+        <div>
+          <h2 id="account-password-title">Change password</h2>
+          <p>Use your current password to set a new one. Your password must be at least 8 characters.</p>
+        </div>
+      </div>
+      <form id="account-password-form" class="account-form" novalidate>
+        <div class="account-form-grid">
+          <div class="account-field">
+            <label for="current-password">Current password</label>
+            <div class="account-password-control">
+              <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+              <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show current password" aria-controls="current-password" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div class="account-field">
+            <label for="new-password">New password</label>
+            <div class="account-password-control">
+              <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required aria-describedby="account-password-hint">
+              <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show new password" aria-controls="new-password" aria-pressed="false"></button>
+            </div>
+            <span class="account-field-help" id="account-password-hint">At least 8 characters.</span>
+          </div>
+          <div class="account-field account-field-confirm">
+            <label for="confirm-password">Confirm new password</label>
+            <div class="account-password-control">
+              <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required>
+              <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show password confirmation" aria-controls="confirm-password" aria-pressed="false"></button>
+            </div>
+          </div>
+        </div>
+        <div class="account-form-footer">
+          <p class="account-status" id="account-password-status" role="status" aria-live="polite"></p>
+          <button class="btn" type="submit" id="change-password-button">Update password</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="account-danger card" aria-labelledby="account-danger-title">
+      <div>
+        <span class="eyebrow">Danger zone</span>
+        <h2 id="account-danger-title">Delete My Account</h2>
+        <p>Deleting your account is permanent. Your account profile, owned resumes, and related platform feedback will be removed. This action cannot be undone.</p>
+      </div>
+      <button class="btn account-danger-button" type="button" id="open-delete-account">Delete My Account</button>
+    </section>
+  </main>
+
+  <dialog class="account-delete-dialog" id="delete-account-dialog" aria-labelledby="delete-account-dialog-title" aria-describedby="delete-account-dialog-description">
+    <form class="account-delete-card" id="delete-account-form" novalidate>
+      <span class="eyebrow">Permanent action</span>
+      <h2 id="delete-account-dialog-title">Delete your account?</h2>
+      <p id="delete-account-dialog-description">This permanently deletes your account and its resumes. Enter your current password and type <strong>DELETE</strong> to confirm.</p>
+      <div class="account-field">
+        <label for="delete-account-password">Current password</label>
+        <div class="account-password-control">
+          <input id="delete-account-password" name="currentPassword" type="password" autocomplete="current-password" required>
+          <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show current password" aria-controls="delete-account-password" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="account-field">
+        <label for="delete-account-confirmation">Type DELETE to confirm</label>
+        <input id="delete-account-confirmation" name="confirmation" type="text" autocomplete="off" required>
+      </div>
+      <p class="account-status" id="delete-account-status" role="status" aria-live="polite"></p>
+      <div class="account-dialog-actions">
+        <button class="btn btn-outline" type="button" id="cancel-delete-account">Cancel</button>
+        <button class="btn account-danger-button" type="submit" id="confirm-delete-account">Permanently delete account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="JS/app.js"></script>
+  <script src="JS/my-account.js"></script>
+</body>
+</html>

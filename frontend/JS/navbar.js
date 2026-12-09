@@ -5,6 +5,7 @@
   const currentPage = window.location.pathname.split("/").pop().toLowerCase();
   const isAuthPage = ["auth.html", "login.html", "register.html"].includes(currentPage);
   const requiresAuth = document.body.dataset.authRequired === "true";
+  const authRedirect = document.body.dataset.authRedirect || "auth.html";
 
   function getCurrentUser() {
     try {
@@ -22,7 +23,7 @@
 
   function enforcePageAccess() {
     if (requiresAuth && !hasCurrentUser()) {
-      window.location.replace("auth.html");
+      window.location.replace(authRedirect);
     }
   }
 
@@ -30,7 +31,7 @@
   window.addEventListener("storage", (event) => {
     if (event.key !== "currentUser") return;
     if (requiresAuth && !hasCurrentUser()) {
-      window.location.replace("auth.html");
+      window.location.replace(authRedirect);
       return;
     }
     window.location.reload();
@@ -44,6 +45,8 @@
     dashboard: '<path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/>',
     resumes: '<path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/><path d="M9 15h3l8-8a2.1 2.1 0 0 0-3-3l-8 8zM16 5l3 3"/>',
     feedback: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+    support: '<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4ZM9 20h4"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
     home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>',
     community: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
     login: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
@@ -61,14 +64,18 @@
 
   const menuItems = isAuthenticated
     ? [
-        menuLink("My Dashboard", "dashboard.html", "dashboard"),
+        menuLink("Dashboard", "dashboard.html", "dashboard"),
         menuLink("My Resumes", "dashboard.html#my-list", "resumes"),
-        menuLink("Feedback", "dashboard.html#my-list", "feedback"),
+        menuLink("My Account", "my-account.html", "account"),
+        menuLink("Community", "explore.html", "community"),
+        menuLink("Support", "support.html", "support"),
+        menuLink("Feedback", "feedback.html", "feedback"),
         `<button class="nav-menu-link nav-logout" type="button" data-nav-logout>${icon("logout")}<span>Logout</span></button>`
       ]
     : [
         menuLink("Home", "index.html", "home"),
         menuLink("Community", "explore.html", "community"),
+        menuLink("Support", "support.html", "support"),
         menuLink("Log in", "login.html", "login"),
         menuLink("Create account", "register.html", "register")
       ];
