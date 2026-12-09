@@ -3,6 +3,7 @@
   if (!root) return;
 
   const currentPage = window.location.pathname.split("/").pop().toLowerCase();
+  const isHomePage = currentPage === "" || currentPage === "index.html";
   const isAuthPage = ["auth.html", "login.html", "register.html"].includes(currentPage);
   const requiresAuth = document.body.dataset.authRequired === "true";
   const authRedirect = document.body.dataset.authRedirect || "auth.html";
@@ -82,16 +83,34 @@
 
   root.innerHTML = `
     <nav class="site-nav" aria-label="Primary navigation">
-      <a class="nav-brand" href="index.html" aria-label="CloudFolio home">
-        <svg class="brand-logo" viewBox="0 0 160 40" aria-hidden="true">
-          <g transform="translate(2 0)" fill="none" stroke="var(--primary-color)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-            <path d="M8.2 18.1a5.2 5.2 0 0 1 5.2-5.2h.5a6.8 6.8 0 0 1 12.9-1.6 4.9 4.9 0 0 1 2.4 9.5H13.4a5.2 5.2 0 0 1-5.2-2.7Z"/>
-            <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
-            <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
-          </g>
-          <text x="49" y="26" fill="var(--text-main)" font-family="Manrope, Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
-        </svg>
-      </a>
+      <div class="nav-brand-group">
+  ${!isHomePage ? `
+    <button class="nav-back-button" type="button"
+            id="nav-back-button"
+            aria-label="Go back"
+            title="Go back">
+      <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+    </button>
+  ` : ""}
+
+  <a class="nav-brand" href="index.html" aria-label="CloudFolio home">
+    <svg class="brand-logo" viewBox="0 0 160 40" aria-hidden="true">
+      <g transform="translate(2 0)" fill="none" stroke="var(--primary-color)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+        <path d="M8.2 18.1a5.2 5.2 0 0 1 5.2-5.2h.5a6.8 6.8 0 0 1 12.9-1.6 4.9 4.9 0 0 1 2.4 9.5H13.4a5.2 5.2 0 0 1-5.2-2.7Z"/>
+        <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
+        <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
+      </g>
+      <text x="49" y="26" fill="var(--text-main)" font-family="Manrope, Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
+    </svg>
+  </a>
+</div>
       <div class="nav-actions">
         <div class="theme-switcher" role="group" aria-label="Color theme">
           <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode" aria-label="Light theme">☀<span class="theme-label">Light</span></button>
@@ -122,7 +141,29 @@
     </dialog>
   `;
 
-  const menuToggle = root.querySelector(".nav-menu-toggle");
+  const backButton = root.querySelector("#nav-back-button");
+
+if (backButton) {
+  backButton.addEventListener("click", () => {
+    const previousPage = document.referrer;
+
+    if (previousPage) {
+      try {
+        if (new URL(previousPage).origin === window.location.origin) {
+          window.history.back();
+          return;
+        }
+      } catch (error) {
+        console.warn("Could not read previous page:", error);
+      }
+    }
+
+    window.location.href = isAuthenticated
+      ? "dashboard.html"
+      : "index.html";
+  });
+}
+const menuToggle = root.querySelector(".nav-menu-toggle");
   const menu = root.querySelector(".nav-dropdown");
   const logoutDialog = root.querySelector(".logout-dialog");
 

@@ -2431,3 +2431,34 @@ label {
     box-shadow: none !important;
   }
 }
+/* Back arrow beside CloudFolio logo */
+.nav-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.nav-back-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.nav-back-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+.nav-back-button:hover {
+  background: var(--surface-hover);
+}
