@@ -155,31 +155,71 @@
           const role = (r.role || '').toLowerCase();
           return title.includes(query) || role.includes(query);
         })
-        .sort((a, b) => {
-          if (sortMode === 'az') {
-            const aTitle = (a.r.title || a.r.name || 'Untitled Resume').trim();
-            const bTitle = (b.r.title || b.r.name || 'Untitled Resume').trim();
-            const aLower = aTitle.toLowerCase();
-            const bLower = bTitle.toLowerCase();
-            if (aLower !== bLower) {
-              return aLower.localeCompare(bLower, undefined, { sensitivity: 'base' });
-            }
-            const exactCmp = aTitle.localeCompare(bTitle);
-            if (exactCmp !== 0) return exactCmp;
-            return getResumeTime(b.r) - getResumeTime(a.r);
-          }
+        
+.sort((a, b) => {
+  // Feature 10: Search results prioritise titles
+  // that start with the search term.
+  if (query) {
+    const aTitle = String(a.r.title || a.r.name || 'Untitled Resume').trim();
+    const bTitle = String(b.r.title || b.r.name || 'Untitled Resume').trim();
 
-          if (sortMode === 'oldest') {
-            const diff = getResumeTime(a.r) - getResumeTime(b.r);
-            if (diff !== 0) return diff;
-            return b.originalIndex - a.originalIndex;
-          }
+    const aLower = aTitle.toLowerCase();
+    const bLower = bTitle.toLowerCase();
 
-          // Default: newest first (New to Old)
-          const diff = getResumeTime(b.r) - getResumeTime(a.r);
-          if (diff !== 0) return diff;
-          return a.originalIndex - b.originalIndex;
-        });
+    const aStarts = aLower.startsWith(query);
+    const bStarts = bLower.startsWith(query);
+
+    // Titles starting with the search term come first.
+    if (aStarts !== bStarts) {
+      return aStarts ? -1 : 1;
+    }
+
+    // Sort matching results alphabetically.
+    const titleCompare = aLower.localeCompare(
+      bLower,
+      undefined,
+      { sensitivity: 'base' }
+    );
+
+    if (titleCompare !== 0) return titleCompare;
+
+    return getResumeTime(b.r) - getResumeTime(a.r);
+  }
+
+  // Existing A-Z sorting
+  if (sortMode === 'az') {
+    const aTitle = (a.r.title || a.r.name || 'Untitled Resume').trim();
+    const bTitle = (b.r.title || b.r.name || 'Untitled Resume').trim();
+
+    const aLower = aTitle.toLowerCase();
+    const bLower = bTitle.toLowerCase();
+
+    if (aLower !== bLower) {
+      return aLower.localeCompare(bLower, undefined, {
+        sensitivity: 'base'
+      });
+    }
+
+    const exactCmp = aTitle.localeCompare(bTitle);
+    if (exactCmp !== 0) return exactCmp;
+
+    return getResumeTime(b.r) - getResumeTime(a.r);
+  }
+
+  // Existing oldest-first sorting
+  if (sortMode === 'oldest') {
+    const diff = getResumeTime(a.r) - getResumeTime(b.r);
+    if (diff !== 0) return diff;
+    return b.originalIndex - a.originalIndex;
+  }
+
+  // Existing newest-first sorting
+  const diff = getResumeTime(b.r) - getResumeTime(a.r);
+  if (diff !== 0) return diff;
+
+  return a.originalIndex - b.originalIndex;
+});
+
 
       if (!filtered.length) {
         container.innerHTML = `<div class="card empty-state"><span class="brand-mark" aria-hidden="true"></span><h3>No matching resumes</h3><p class="muted" style="margin:8px 0 16px;">Try switching the visibility tab or clearing your search.</p><button class="btn btn-outline" onclick="resetDashboardFilters()">Reset filters</button></div>`;
