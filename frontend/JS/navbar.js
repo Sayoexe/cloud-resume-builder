@@ -61,7 +61,7 @@
 
   const menuItems = isAuthenticated
     ? [
-        menuLink("Dashboard", "dashboard.html", "dashboard"),
+        menuLink("My Dashboard", "dashboard.html", "dashboard"),
         menuLink("My Resumes", "dashboard.html#my-list", "resumes"),
         menuLink("Feedback", "dashboard.html#my-list", "feedback"),
         `<button class="nav-menu-link nav-logout" type="button" data-nav-logout>${icon("logout")}<span>Logout</span></button>`
