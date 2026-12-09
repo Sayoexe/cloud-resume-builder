@@ -64,7 +64,7 @@
 
   const menuItems = isAuthenticated
     ? [
-        menuLink("Home", "index.html", "home"),
+        menuLink("Dashboard", "dashboard.html", "dashboard"),
         menuLink("My Resumes", "dashboard.html#my-list", "resumes"),
         menuLink("My Account", "my-account.html", "account"),
         menuLink("Community", "explore.html", "community"),
