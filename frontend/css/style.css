@@ -1722,6 +1722,9 @@ label {
   user-select: none;
   view-transition-name: site-copyright;
 }
+.site-copyright[hidden] {
+  display: none !important;
+}
 
 /* =========================================================
    Auth Pages

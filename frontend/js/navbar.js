@@ -348,12 +348,26 @@ const menuToggle = root.querySelector(".nav-menu-toggle");
     }
   });
 
+  function ensureCopyrightForPage(hideOnHome) {
+    let copyrightEl = document.getElementById("site-copyright");
+    if (!copyrightEl) {
+      copyrightEl = document.createElement("div");
+      copyrightEl.id = "site-copyright";
+      copyrightEl.className = "site-copyright no-print";
+      copyrightEl.setAttribute("aria-label", "Copyright Cloudfolio");
+      copyrightEl.textContent = "© Cloudfolio";
+      document.body.appendChild(copyrightEl);
+    }
+    copyrightEl.hidden = Boolean(hideOnHome);
+  }
+
   window.syncNavbarForUrl = (nextUrl) => {
     try {
       const parsed = new URL(nextUrl, window.location.href);
       const nextPage = parsed.pathname.split("/").pop().toLowerCase();
       const nextIsHome = nextPage === "" || nextPage === "index.html";
       if (backButton) backButton.hidden = nextIsHome;
+      ensureCopyrightForPage(nextIsHome);
 
       menu.querySelectorAll("a.nav-menu-link").forEach((link) => {
         const linkPage = getPageName(link.getAttribute("href"));
@@ -379,13 +393,6 @@ const menuToggle = root.querySelector(".nav-menu-toggle");
     if (event.target === logoutDialog) logoutDialog.close("cancel");
   });
 
-  if (!document.getElementById("site-copyright")) {
-    const copyrightEl = document.createElement("div");
-    copyrightEl.id = "site-copyright";
-    copyrightEl.className = "site-copyright no-print";
-    copyrightEl.setAttribute("aria-label", "Copyright Cloudfolio");
-    copyrightEl.textContent = "© Cloudfolio";
-    document.body.appendChild(copyrightEl);
-  }
+  ensureCopyrightForPage(isHomePage);
 
 })();
