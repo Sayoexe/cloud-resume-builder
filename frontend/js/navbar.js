@@ -59,26 +59,50 @@
     return `<svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
   }
 
-  function menuLink(label, href, iconName) {
-    return `<a class="nav-menu-link" href="${href}">${icon(iconName)}<span>${label}</span></a>`;
+  function menuLink(label, href, iconName, shortcut = "") {
+    const shortcutHtml = shortcut ? `<span class="ui-dropdown-shortcut" aria-hidden="true">${shortcut}</span>` : "";
+    return `<a class="ui-dropdown-item nav-menu-link" role="menuitem" href="${href}">${icon(iconName)}<span>${label}</span>${shortcutHtml}</a>`;
   }
 
-  const menuItems = isAuthenticated
+  function menuGroup(label, items) {
+    return `
+      <div class="ui-dropdown-group" role="group" aria-label="${label}">
+        <div class="ui-dropdown-label">${label}</div>
+        ${items.join("")}
+      </div>
+    `;
+  }
+
+  const menuSeparator = '<div class="ui-dropdown-separator" role="separator"></div>';
+
+  const menuContent = isAuthenticated
     ? [
-        menuLink("My Resumes", "dashboard.html#my-list", "resumes"),
-        menuLink("My Account", "my-account.html", "account"),
-        menuLink("Community", "explore.html", "community"),
-        menuLink("Support", "support.html", "support"),
-        menuLink("Feedback", "feedback.html", "feedback"),
-        `<button class="nav-menu-link nav-logout" type="button" data-nav-logout>${icon("logout")}<span>Logout</span></button>`
-      ]
+        menuGroup("Workspace", [
+          menuLink("Home", "index.html", "home", "Alt+H"),
+          menuLink("My Resumes", "dashboard.html#my-list", "resumes", "Alt+R"),
+          menuLink("Community", "explore.html", "community", "Alt+C")
+        ]),
+        menuSeparator,
+        menuGroup("My Account", [
+          menuLink("My Account", "my-account.html", "account", "Alt+A"),
+          menuLink("Support", "support.html", "support", "Alt+S"),
+          menuLink("Feedback", "feedback.html", "feedback", "Alt+F")
+        ]),
+        menuSeparator,
+        `<button class="ui-dropdown-item nav-menu-link is-danger nav-logout" role="menuitem" type="button" data-nav-logout>${icon("logout")}<span>Log out</span><span class="ui-dropdown-shortcut" aria-hidden="true">Alt+Q</span></button>`
+      ].join("")
     : [
-        menuLink("Home", "index.html", "home"),
-        menuLink("Community", "explore.html", "community"),
-        menuLink("Support", "support.html", "support"),
-        menuLink("Log in", "login.html", "login"),
-        menuLink("Create account", "register.html", "register")
-      ];
+        menuGroup("Explore", [
+          menuLink("Home", "index.html", "home", "Alt+H"),
+          menuLink("Community", "explore.html", "community", "Alt+C"),
+          menuLink("Support", "support.html", "support", "Alt+S")
+        ]),
+        menuSeparator,
+        menuGroup("Account", [
+          menuLink("Log in", "login.html", "login", "Alt+L"),
+          menuLink("Create account", "register.html", "register", "Alt+N")
+        ])
+      ].join("");
 
   root.innerHTML = `
     <nav class="site-nav" aria-label="Primary navigation">
@@ -106,7 +130,7 @@
         <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
         <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
       </g>
-      <text x="49" y="26" fill="var(--text-main)" font-family="Manrope, Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
+      <text x="49" y="26" fill="var(--text-main)" font-family="'Space Grotesk', Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
     </svg>
   </a>
 </div>
@@ -123,8 +147,8 @@
           </svg>
         </button>
       </div>
-      <div class="nav-dropdown" id="site-nav-menu" aria-label="Navigation menu" aria-hidden="true" inert>
-        ${menuItems.join("")}
+      <div class="nav-dropdown ui-dropdown-content" id="site-nav-menu" role="menu" aria-label="Navigation menu" aria-hidden="true" inert>
+        ${menuContent}
       </div>
     </nav>
     <dialog class="logout-dialog" aria-labelledby="logout-dialog-title" aria-describedby="logout-dialog-description">
@@ -218,6 +242,41 @@ const menuToggle = root.querySelector(".nav-menu-toggle");
     if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
       setMenuOpen(false, false);
       menuToggle.focus();
+      return;
+    }
+
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (document.querySelector("dialog[open]")) return;
+
+    const key = event.key.toLowerCase();
+    const shortcutMap = isAuthenticated
+      ? {
+          h: "index.html",
+          r: "dashboard.html#my-list",
+          c: "explore.html",
+          a: "my-account.html",
+          s: "support.html",
+          f: "feedback.html"
+        }
+      : {
+          h: "index.html",
+          c: "explore.html",
+          s: "support.html",
+          l: "login.html",
+          n: "register.html"
+        };
+
+    if (isAuthenticated && key === "q") {
+      event.preventDefault();
+      setMenuOpen(false, false);
+      logoutDialog.showModal();
+      return;
+    }
+
+    if (shortcutMap[key]) {
+      event.preventDefault();
+      setMenuOpen(false, false);
+      window.location.href = shortcutMap[key];
     }
   });
 

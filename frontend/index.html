@@ -37,7 +37,6 @@
           <span><strong>Thoughtful</strong> resume templates</span>
           <span><strong>Instant</strong> PDF export</span>
         </div>
-        <div class="visitor-chip"><span class="dot">●</span> <strong id="global-visitors">0</strong> visitors on CloudFolio</div>
       </div>
 
       <div class="hero-art" aria-label="Animated resume templates illustration">
@@ -228,11 +227,6 @@
   <script src="js/templates.js"></script>
   <script type="module" src="js/home-motion.js"></script>
   <script>
-    // Temporary local visitor counter (will connect to DynamoDB in Phase 3)
-    let visits = Number(localStorage.getItem('site_visits') || 0) + 1;
-    localStorage.setItem('site_visits', visits);
-    document.getElementById('global-visitors').innerText = visits;
-
     let homePublicResumes = [];
 
     function drawHomePublicResumes() {

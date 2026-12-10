@@ -1,88 +1,66 @@
 const TEMPLATE_OPTIONS = {
   modern: {
     name: "Modern Executive",
-    description: "Maroon & gold executive banner with a two-column split for technology, product, and leadership roles.",
+    description: "Space Grotesk typography with an executive banner and two-column split for tech and leadership roles.",
     sample: {
       fullName: "Aarav Mehta",
-      role: "Senior Cloud & Platform Architect",
-      contact: "aarav.mehta@example.com · +91 98204 51120 · Bengaluru · linkedin.com/in/aaravmehta",
+      role: "Senior Cloud Architect",
+      contact: "aarav.mehta@example.com · Bengaluru · linkedin.com/in/aaravmehta",
       summary:
-        "Cloud architect with 7+ years designing resilient multi-region AWS systems, automated CI/CD pipelines, and cost-efficient serverless platforms serving 4M+ monthly active users.",
+        "Cloud architect with 7+ years designing resilient AWS systems and automated CI/CD pipelines.",
       experience:
-        "Lead Cloud Architect · Horizon FinTech (2023 – Present)\n• Architected active-active AWS ECS & Lambda microservices, cutting p99 latency by 41%.\n• Reduced monthly cloud spend by $28K through reserved capacity and S3 lifecycle tiers.\n\nCloud Systems Engineer · Veridian Labs (2020 – 2023)\n• Built Terraform infrastructure modules and zero-downtime deployment workflows.",
+        "Lead Cloud Architect · Horizon FinTech (2023 – Present)\n• Architected multi-region ECS & Lambda services, cutting p99 latency by 41%.",
       education:
-        "B.Tech in Computer Science\nNIT Surathkal · 2016 – 2020 (CGPA 9.1)",
-      skills: "AWS, Terraform, Kubernetes, Node.js, Python, DynamoDB, Docker, CI/CD",
-      projects:
-        "CloudFolio Multi-Region Engine — Designed S3 + CloudFront edge routing with automated failover.",
-      certifications:
-        "AWS Solutions Architect – Professional\nCertified Kubernetes Administrator (CKA)",
-      achievements:
-        "Winner, Cloud Native Summit Hackathon 2024 · Authored internal FinOps playbook.",
-      languages: "English (Fluent), Hindi (Native)"
+        "B.Tech in Computer Science · NIT Surathkal",
+      skills: "AWS, Terraform, Kubernetes, Python, CI/CD"
     }
   },
   classic: {
     name: "Classic Heritage",
-    description: "Formal Georgia serif typography with double gold rules for finance, law, academia, and executive roles.",
+    description: "Playfair Display serif typography with double accent rules for finance, law, and executive roles.",
     sample: {
       fullName: "Eleanor Vance",
-      role: "Vice President, Corporate Strategy",
-      contact: "eleanor.vance@example.com · (212) 555-0184 · New York, NY · linkedin.com/in/eleanorvance",
+      role: "VP, Corporate Strategy",
+      contact: "eleanor.vance@example.com · New York · linkedin.com/in/eleanorvance",
       summary:
-        "Strategic finance and M&A executive with 10 years advising Fortune 500 boards on capital allocation, post-merger integration, and international market expansion.",
+        "Finance and strategy executive advising leadership teams on capital allocation and global expansion.",
       experience:
-        "Vice President, Strategy · Sterling Capital Group (2022 – Present)\n• Directed $420M cross-border acquisition diligence and 100-day operational integration.\n• Presented quarterly portfolio performance and risk briefings to the Board of Directors.\n\nSenior Associate · Meridian Advisory Partners (2018 – 2022)\n• Led financial modeling and commercial due diligence across 14 enterprise transactions.",
+        "VP, Strategy · Sterling Capital Group (2022 – Present)\n• Directed $420M acquisition diligence and post-merger integration.",
       education:
-        "Master of Business Administration (MBA)\nColumbia Business School · 2016 – 2018\n\nB.A. in Economics, Magna Cum Laude · Yale University",
-      skills: "Corporate Strategy, M&A Valuation, Financial Modeling, Board Reporting, Risk Governance",
-      projects:
-        "2025 Global Treasury Modernization — Consolidated 11 regional liquidity workflows into a single governance framework.",
-      certifications: "Chartered Financial Analyst (CFA)",
-      achievements: "Dealmaker of the Year Finalist (2024) · Published in Harvard Business Review.",
-      languages: "English (Native), French (Professional)"
+        "MBA · Columbia Business School",
+      skills: "Corporate Strategy, M&A Valuation, Financial Modeling, Risk Governance"
     }
   },
   creative: {
     name: "Creative Studio",
-    description: "Bold maroon spine, editorial header, and gold timeline markers for designers, writers, and brand builders.",
+    description: "Outfit display typography with a bold accent spine and timeline markers for designers and creators.",
     sample: {
       fullName: "Maya Lin",
-      role: "Principal Product & Brand Designer",
-      contact: "maya.lin@example.com · mayalin.design · San Francisco, CA · @mayalinstudio",
+      role: "Principal Product Designer",
+      contact: "maya.lin@example.com · San Francisco · mayalin.design",
       summary:
-        "Multidisciplinary product and brand designer crafting tactile digital experiences, cohesive design systems, and editorial storytelling for consumer and AI startups.",
+        "Product and brand designer crafting intuitive interfaces, cohesive design systems, and clear storytelling.",
       experience:
-        "Principal Designer · Atelier Interactive (2023 – Present)\n• Reimagined the flagship web studio and motion system, lifting user activation by 34%.\n• Mentored a cross-functional team of 6 product designers and brand illustrators.\n\nSenior UI/UX Designer · Kestrel Media (2020 – 2023)\n• Built a 180-component accessible design system shared across web, iOS, and Android.",
+        "Principal Designer · Atelier Interactive (2023 – Present)\n• Redesigned the flagship web studio, lifting user activation by 34%.",
       education:
-        "B.F.A. in Communication Design\nRhode Island School of Design (RISD) · 2015 – 2019",
-      skills: "Design Systems, Figma, Motion Choreography, Brand Identity, Typography, Prototyping",
-      projects:
-        "Lumina Editorial Kit — Open-source typography & color token library adopted by 12,000+ creators.",
-      certifications: "Nielsen Norman Group UX Master Certification",
-      achievements: "AIGA Design Annual Honoree · Featured in Communication Arts 2024.",
-      languages: "English (Native), Mandarin (Conversational)"
+        "B.F.A. in Communication Design · RISD",
+      skills: "Design Systems, Figma, Typography, Prototyping, Brand Identity"
     }
   },
   minimal: {
     name: "Elegant Minimal",
-    description: "Architectural two-column Swiss rows, generous whitespace, and crisp hairline dividers for any profession.",
+    description: "IBM Plex architectural two-column rows with generous whitespace and crisp hairline dividers.",
     sample: {
       fullName: "Julian Ross",
-      role: "Staff Frontend Systems Engineer",
-      contact: "julian@ross.dev · London, UK · github.com/julianross",
+      role: "Staff Frontend Engineer",
+      contact: "julian@ross.dev · London · github.com/julianross",
       summary:
-        "Frontend systems engineer focused on web performance, accessible component primitives, and zero-bloat browser architectures.",
+        "Frontend systems engineer focused on web performance, accessible UI primitives, and clean architecture.",
       experience:
-        "Staff Frontend Engineer · Monolith Labs (2022 – Present)\n• Reduced core bundle size by 58% and improved Core Web Vitals to 99/100 across 12 apps.\n• Designed keyboard-first, WCAG AAA compliant UI primitives.\n\nUI Engineer · Northstar Digital (2019 – 2022)\n• Delivered real-time collaborative canvas editors in TypeScript and WebGL.",
+        "Staff Frontend Engineer · Monolith Labs (2022 – Present)\n• Reduced core bundle size by 58% and achieved 99/100 Core Web Vitals.",
       education:
-        "M.Sc. in Human-Computer Interaction\nUniversity College London (UCL) · 2018 – 2019",
-      skills: "TypeScript, CSS Architecture, Web Performance, Accessibility, Design Tokens, Vanilla JS",
-      projects:
-        "Gridline CSS — Lightweight 2KB Swiss layout utility used in production editorial sites.",
-      certifications: "W3C Web Accessibility Specialist (WAS)",
-      achievements: "Speaker at CSS Day Amsterdam 2024.",
-      languages: "English (Native), German (Intermediate)"
+        "M.Sc. in Human-Computer Interaction · UCL",
+      skills: "TypeScript, CSS Architecture, Accessibility, Web Performance"
     }
   }
 };
@@ -148,14 +126,10 @@ function createDemoResumeElement(templateId) {
   });
 
   sections.append(
-    buildSection("section-summary", "Professional Summary", buildTextParagraph(sample.summary)),
-    buildSection("section-experience", "Work Experience", buildTextParagraph(sample.experience)),
+    buildSection("section-summary", "Summary", buildTextParagraph(sample.summary)),
+    buildSection("section-experience", "Experience", buildTextParagraph(sample.experience)),
     buildSection("section-education", "Education", buildTextParagraph(sample.education)),
-    buildSection("section-skills", "Skills", skillsList),
-    buildSection("section-projects", "Projects", buildTextParagraph(sample.projects)),
-    buildSection("section-certifications", "Certifications", buildTextParagraph(sample.certifications)),
-    buildSection("section-achievements", "Achievements", buildTextParagraph(sample.achievements)),
-    buildSection("section-languages", "Languages", buildTextParagraph(sample.languages))
+    buildSection("section-skills", "Skills", skillsList)
   );
 
   sheet.append(header, sections);

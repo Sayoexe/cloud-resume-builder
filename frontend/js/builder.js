@@ -272,6 +272,24 @@ document.getElementById("resumeTemplate").addEventListener("change", (event) => 
   updateResume();
 });
 saveButton.addEventListener("click", saveResume);
+const atsCheckButton = document.getElementById("ats-check-btn");
+if (atsCheckButton) {
+  atsCheckButton.addEventListener("click", () => {
+    const fields = getFieldValues();
+    if (!Object.values(fields).some(Boolean)) {
+      showBuilderMessage("Add your resume details first to run an ATS check.", "error");
+      return;
+    }
+    if (typeof window.openAtsModal === "function") {
+      window.openAtsModal({
+        resumeId: editingResumeId || "",
+        title: fields.fullName || "Untitled Resume",
+        role: document.getElementById("jobProfile").value,
+        content: fields
+      });
+    }
+  });
+}
 document.getElementById("download-pdf-btn").addEventListener("click", () => {
   updateResume();
   const fields = getFieldValues();

@@ -1,50 +1,90 @@
 .resume-preview.template-minimal {
-  border: 1px solid #e7e4dc;
-  border-radius: 4px;
-  padding: 36px 38px;
-  background: #ffffff;
-  color: #1c1b19;
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  --tpl-bg: #ffffff;
+  --tpl-ink: #181715;
+  --tpl-muted: #3b3833;
+  --tpl-contact: #66615a;
+  --tpl-border: #e7e4dc;
+  --tpl-rule: #1c1b19;
+  --tpl-accent: #8a6419;
+  --tpl-heading-ink: #6b1229;
+  --tpl-skill-bg: #faf9f6;
+  --tpl-skill-border: #dedad0;
+  --tpl-skill-ink: #2f2c28;
+
+  border: 1px solid var(--tpl-border);
+  border-radius: 6px;
+  padding: 32px 34px;
+  background: var(--tpl-bg);
+  color: var(--tpl-ink);
+  font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+}
+
+[data-theme="dark"] .resume-preview.template-minimal {
+  --tpl-bg: #12161d;
+  --tpl-ink: #f3f5f8;
+  --tpl-muted: #c8cfd9;
+  --tpl-contact: #9aa4b2;
+  --tpl-border: #262e3b;
+  --tpl-rule: #e6b84c;
+  --tpl-accent: #e6b84c;
+  --tpl-heading-ink: #f3f5f8;
+  --tpl-skill-bg: #1a202b;
+  --tpl-skill-border: #323c4e;
+  --tpl-skill-ink: #e5eaf2;
+}
+
+[data-theme="christmas"] .resume-preview.template-minimal {
+  --tpl-bg: #0f1f18;
+  --tpl-ink: #faf6ee;
+  --tpl-muted: #d5d0c4;
+  --tpl-contact: #b8b3a6;
+  --tpl-border: #244033;
+  --tpl-rule: #e6b84c;
+  --tpl-accent: #e6b84c;
+  --tpl-heading-ink: #f5d073;
+  --tpl-skill-bg: #172e23;
+  --tpl-skill-border: #2e5241;
+  --tpl-skill-ink: #faf6ee;
 }
 
 .resume-preview.template-minimal .resume-heading {
-  margin-bottom: 20px;
-  padding-bottom: 18px;
-  border-bottom: 2px solid #1c1b19;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--tpl-rule);
 }
 
 .resume-preview.template-minimal h1 {
   margin: 0;
-  color: #181615 !important;
-  font-family: 'Manrope', 'Segoe UI', sans-serif;
-  font-size: 31px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  color: var(--tpl-ink) !important;
+  font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.1;
 }
 
 .resume-preview.template-minimal .role {
   margin: 6px 0 6px;
-  color: #8a6419 !important;
+  color: var(--tpl-accent) !important;
   font-size: 14px;
   font-weight: 600;
 }
 
 .resume-preview.template-minimal .contact {
   margin: 0;
-  color: #66615a !important;
+  color: var(--tpl-contact) !important;
   font-size: 12px;
   letter-spacing: 0.01em;
 }
 
 .resume-preview.template-minimal .resume-section {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-columns: 126px minmax(0, 1fr);
   gap: 16px;
   align-items: baseline;
   margin-top: 0;
-  padding: 14px 0;
-  border-top: 1px solid #ece9e1;
+  padding: 13px 0;
+  border-top: 1px solid var(--tpl-border);
 }
 
 .resume-preview.template-minimal .resume-section:first-child {
@@ -60,19 +100,19 @@
   margin: 0;
   padding: 0;
   border: 0;
-  color: #6b1229;
-  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  color: var(--tpl-heading-ink);
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .resume-preview.template-minimal .resume-section p {
   margin: 0;
-  color: #36332f !important;
+  color: var(--tpl-muted) !important;
   font-size: 13px;
-  line-height: 1.68;
+  line-height: 1.65;
   white-space: pre-line;
 }
 
@@ -84,10 +124,10 @@
 
 .resume-preview.template-minimal .resume-skill {
   padding: 3px 9px;
-  border: 1px solid #dedad0;
+  border: 1px solid var(--tpl-skill-border);
   border-radius: 4px;
-  background: #faf9f6;
-  color: #2f2c28;
+  background: var(--tpl-skill-bg);
+  color: var(--tpl-skill-ink);
   font-size: 11.5px;
   font-weight: 500;
 }
@@ -96,5 +136,21 @@
   .resume-preview.template-minimal .resume-section {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+}
+
+@media print {
+  .resume-preview.template-minimal {
+    --tpl-bg: #ffffff;
+    --tpl-ink: #181615;
+    --tpl-muted: #36332f;
+    --tpl-contact: #66615a;
+    --tpl-border: #e7e4dc;
+    --tpl-rule: #1c1b19;
+    --tpl-accent: #8a6419;
+    --tpl-heading-ink: #6b1229;
+    --tpl-skill-bg: #faf9f6;
+    --tpl-skill-border: #dedad0;
+    --tpl-skill-ink: #2f2c28;
   }
 }

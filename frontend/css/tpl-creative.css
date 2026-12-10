@@ -1,0 +1,153 @@
+.resume-preview.template-creative {
+  --tpl-bg: #fffaf5;
+  --tpl-ink: #1e1518;
+  --tpl-muted: #43343a;
+  --tpl-border: #ead9d1;
+  --tpl-spine: #7c1833;
+  --tpl-accent: #d4a644;
+  --tpl-header-bg: #fdf2ea;
+  --tpl-heading-ink: #7c1833;
+  --tpl-skill-bg: #7c1833;
+  --tpl-skill-ink: #fffaf2;
+
+  position: relative;
+  border: 1px solid var(--tpl-border);
+  border-left: 10px solid var(--tpl-spine);
+  border-radius: 8px;
+  padding: 28px 32px;
+  background: var(--tpl-bg);
+  color: var(--tpl-ink);
+  font-family: 'Outfit', 'Segoe UI', sans-serif;
+}
+
+[data-theme="dark"] .resume-preview.template-creative {
+  --tpl-bg: #17151c;
+  --tpl-ink: #f7f3f0;
+  --tpl-muted: #cbc3ca;
+  --tpl-border: #332c3b;
+  --tpl-spine: #e6b84c;
+  --tpl-accent: #e6b84c;
+  --tpl-header-bg: #201c28;
+  --tpl-heading-ink: #f5d073;
+  --tpl-skill-bg: #2a2434;
+  --tpl-skill-ink: #f5d073;
+}
+
+[data-theme="christmas"] .resume-preview.template-creative {
+  --tpl-bg: #11221b;
+  --tpl-ink: #faf6ee;
+  --tpl-muted: #d6d0c4;
+  --tpl-border: #2a493b;
+  --tpl-spine: #d94b5a;
+  --tpl-accent: #e6b84c;
+  --tpl-header-bg: #182e24;
+  --tpl-heading-ink: #f5d073;
+  --tpl-skill-bg: #1e3b2e;
+  --tpl-skill-ink: #faf6ee;
+}
+
+.resume-preview.template-creative .resume-heading {
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: var(--tpl-header-bg);
+  border: 1px solid var(--tpl-border);
+}
+
+.resume-preview.template-creative h1 {
+  margin: 0;
+  color: var(--tpl-ink) !important;
+  font-family: 'Outfit', 'Segoe UI', sans-serif;
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.resume-preview.template-creative .role {
+  margin: 6px 0 8px;
+  color: var(--tpl-heading-ink) !important;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.resume-preview.template-creative .contact {
+  margin: 0;
+  color: var(--tpl-muted) !important;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.resume-preview.template-creative .resume-sections {
+  display: grid;
+  gap: 16px;
+}
+
+.resume-preview.template-creative .resume-section {
+  position: relative;
+  margin-top: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--tpl-border);
+}
+
+.resume-preview.template-creative .resume-section::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tpl-accent);
+}
+
+.resume-preview.template-creative .resume-section h2 {
+  margin: 0 0 6px;
+  color: var(--tpl-heading-ink);
+  font-family: 'Outfit', 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.resume-preview.template-creative .resume-section p {
+  margin: 0;
+  color: var(--tpl-muted) !important;
+  font-size: 13px;
+  line-height: 1.62;
+  white-space: pre-line;
+}
+
+.resume-preview.template-creative .skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.resume-preview.template-creative .resume-skill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-skill-bg);
+  color: var(--tpl-skill-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+@media print {
+  .resume-preview.template-creative {
+    --tpl-bg: #fffaf5;
+    --tpl-ink: #1e1518;
+    --tpl-muted: #43343a;
+    --tpl-border: #ead9d1;
+    --tpl-spine: #7c1833;
+    --tpl-accent: #d4a644;
+    --tpl-header-bg: #fdf2ea;
+    --tpl-heading-ink: #7c1833;
+    --tpl-skill-bg: #7c1833;
+    --tpl-skill-ink: #fffaf2;
+  }
+}

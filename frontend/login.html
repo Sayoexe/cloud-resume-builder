@@ -15,7 +15,7 @@
       ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark'
     );
   </script>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=12">
   <script defer src="js/navbar.js"></script>
 </head>
 <body>
@@ -48,7 +48,7 @@
     </aside>
 
     <section class="auth-form-side" aria-labelledby="login-form-title">
-      <div class="card auth-form-panel">
+      <div class="card auth-form-panel" id="login-panel">
         <div class="auth-form-heading">
           <span class="eyebrow">Welcome back</span>
           <h2 id="login-form-title">Log in to CloudFolio</h2>
@@ -94,12 +94,103 @@
           <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
         </form>
 
-        <p class="auth-switch">New to CloudFolio? <a href="register.html">Create an account</a></p>
+        <p class="auth-switch">New to CloudFolio? <a href="register.html" data-auth-switch="register">Create an account</a></p>
+      </div>
+
+      <div class="card auth-form-panel" id="register-panel" hidden>
+        <div class="auth-form-heading">
+          <span class="eyebrow">Join CloudFolio</span>
+          <h2 id="register-form-title">Create your account</h2>
+          <p>Start building a resume that helps you move forward.</p>
+        </div>
+
+        <form class="auth-form" id="register-form" data-auth-form="register" novalidate>
+          <fieldset class="auth-role-fieldset">
+            <legend class="auth-field-label">Create account as <span class="required-star" aria-hidden="true">*</span></legend>
+            <div class="auth-role-grid">
+              <label class="auth-role-option">
+                <input type="radio" name="accountType" value="student" checked required>
+                <span class="auth-role-card">
+                  <span class="auth-role-title">Student</span>
+                  <span class="auth-role-note">Internships &amp; entry-level</span>
+                </span>
+              </label>
+              <label class="auth-role-option">
+                <input type="radio" name="accountType" value="working_professional" required>
+                <span class="auth-role-card">
+                  <span class="auth-role-title">Working Professional</span>
+                  <span class="auth-role-note">Experienced &amp; career growth</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label for="register-name">Full name <span class="required-star" aria-hidden="true">*</span></label>
+          <input
+            id="register-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder="Your full name"
+            aria-describedby="register-message"
+            required
+          >
+
+          <label for="register-contact">Contact number <span class="optional-tag">(Optional)</span></label>
+          <input
+            id="register-contact"
+            name="contactNumber"
+            type="tel"
+            autocomplete="tel"
+            placeholder="e.g. +91 98765 43210"
+            aria-describedby="register-message"
+          >
+
+          <label for="register-email">Email <span class="required-star" aria-hidden="true">*</span></label>
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            aria-describedby="register-message"
+            required
+          >
+
+          <label for="register-password">Password <span class="required-star" aria-hidden="true">*</span></label>
+          <div class="auth-password-field">
+            <input
+              id="register-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              placeholder="At least 8 characters"
+              aria-describedby="register-message"
+              required
+            >
+            <button
+              class="auth-password-toggle"
+              type="button"
+              data-password-toggle
+              aria-label="Show password"
+              aria-controls="register-password"
+              aria-pressed="false"
+            ></button>
+          </div>
+
+          <button class="btn auth-submit" type="submit">
+            Create account <span aria-hidden="true">→</span>
+          </button>
+          <p class="auth-message" id="register-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="login.html" data-auth-switch="login">Log in</a></p>
       </div>
     </section>
   </main>
   <script src="js/app.js"></script>
-  <script src="js/auth-hero.js?v=6"></script>
-  <script src="js/auth-forms.js"></script>
+  <script src="js/auth-hero.js?v=10"></script>
+  <script src="js/auth-forms.js?v=2"></script>
 </body>
 </html>

@@ -115,6 +115,23 @@
             accountType,
             contactNumber
           }));
+          const registerPanel = document.getElementById('register-panel');
+          const loginPanel = document.getElementById('login-panel');
+          if (registerPanel && loginPanel) {
+            form.reset();
+            registerPanel.hidden = true;
+            loginPanel.hidden = false;
+            const loginEmailField = document.getElementById('login-email');
+            const loginPasswordField = document.getElementById('login-password');
+            const loginMessage = document.getElementById('login-message');
+            if (loginEmailField) loginEmailField.value = email;
+            if (loginMessage) {
+              loginMessage.className = 'auth-message success';
+              loginMessage.textContent = 'Account created! Please log in.';
+            }
+            if (loginPasswordField) loginPasswordField.focus();
+            return;
+          }
           window.location.href = `login.html?registered=1&email=${encodeURIComponent(email)}`;
           return;
         }
@@ -152,4 +169,22 @@
   }
 
   document.querySelectorAll('form[data-auth-form]').forEach(initializeForm);
+
+  const registerPanel = document.getElementById('register-panel');
+  const loginPanel = document.getElementById('login-panel');
+  if (registerPanel && loginPanel) {
+    document.querySelectorAll('[data-auth-switch]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const target = link.getAttribute('data-auth-switch');
+        const showLogin = target === 'login';
+        registerPanel.hidden = showLogin;
+        loginPanel.hidden = !showLogin;
+        const focusTarget = showLogin
+          ? document.getElementById('login-email')
+          : document.getElementById('register-name');
+        if (focusTarget) focusTarget.focus();
+      });
+    });
+  }
 })();

@@ -82,6 +82,7 @@
   </dialog>
 
   <script src="js/app.js"></script>
+  <script src="js/ats.js"></script>
   <script>
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user && user.email) {
@@ -252,18 +253,37 @@
             </div>
             <div class="resume-actions">
               <button class="btn btn-outline btn-sm" onclick="previewMyResume(${originalIndex})">Preview</button>
-              ${resumeId ? `<a class="btn btn-outline btn-sm" href="builder.html?resumeId=${encodeURIComponent(resumeId)}">Edit</a><a class="btn btn-outline btn-sm" href="templates.html?resumeId=${encodeURIComponent(resumeId)}">Change template</a>` : ''}
-              ${r.isPublic && resumeId ? `<button class="btn btn-outline btn-sm" onclick="viewResumeFeedback(${originalIndex})">Feedback</button>` : ''}
-              <button class="btn btn-outline btn-sm" onclick="toggleVisibility(${originalIndex})">
-                Switch to ${r.isPublic ? 'Private' : 'Public'}
-              </button>
-              ${resumeId ? `
-                <button class="btn btn-outline btn-sm resume-delete-button" type="button" data-delete-resume="${escapeHtml(resumeId)}" aria-label="Delete ${escapedTitle}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>
+              ${resumeId ? `<a class="btn btn-outline btn-sm" href="builder.html?resumeId=${encodeURIComponent(resumeId)}">Edit</a>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="checkResumeAts(${originalIndex})">ATS Score</button>
+              <div class="resume-more-wrap">
+                <button class="btn btn-outline btn-sm resume-more-toggle" type="button" data-resume-more-toggle aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${escapedTitle}" title="More actions">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="5" cy="12" r="1.8"></circle>
+                    <circle cx="12" cy="12" r="1.8"></circle>
+                    <circle cx="19" cy="12" r="1.8"></circle>
                   </svg>
-                  <span>Delete</span>
-                </button>` : ''}
+                </button>
+                <div class="resume-more-menu ui-dropdown-content" role="menu" aria-label="Resume actions" hidden>
+                  <div class="ui-dropdown-group" role="group" aria-label="Resume Actions">
+                    <div class="ui-dropdown-label">Actions</div>
+                    ${resumeId ? `<a class="ui-dropdown-item resume-more-item" role="menuitem" data-menu-shortcut="t" href="templates.html?resumeId=${encodeURIComponent(resumeId)}"><span>Change template</span><span class="ui-dropdown-shortcut" aria-hidden="true">T</span></a>` : ''}
+                    ${r.isPublic && resumeId ? `<button class="ui-dropdown-item resume-more-item" role="menuitem" type="button" data-menu-shortcut="f" onclick="viewResumeFeedback(${originalIndex})"><span>Feedback</span><span class="ui-dropdown-shortcut" aria-hidden="true">F</span></button>` : ''}
+                    <button class="ui-dropdown-item resume-more-item" role="menuitem" type="button" data-menu-shortcut="v" onclick="toggleVisibility(${originalIndex})">
+                      <span>Switch to ${r.isPublic ? 'Private' : 'Public'}</span>
+                      <span class="ui-dropdown-shortcut" aria-hidden="true">V</span>
+                    </button>
+                  </div>
+                  ${resumeId ? `
+                    <div class="ui-dropdown-separator" role="separator"></div>
+                    <button class="ui-dropdown-item resume-more-item is-danger" role="menuitem" type="button" data-menu-shortcut="backspace" data-delete-resume="${escapeHtml(resumeId)}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>
+                      </svg>
+                      <span>Delete</span>
+                      <span class="ui-dropdown-shortcut" aria-hidden="true">⌫</span>
+                    </button>` : ''}
+                </div>
+              </div>
             </div>
           </article>`;
       }).join('');
@@ -345,6 +365,13 @@
     function closeDashModal() {
       document.getElementById('dash-modal-backdrop').classList.remove('open');
       document.getElementById('dash-modal').replaceChildren();
+    }
+
+    function checkResumeAts(index) {
+      const r = resumesList[index];
+      if (r && typeof window.openAtsModal === 'function') {
+        window.openAtsModal(r);
+      }
     }
 
     function previewMyResume(index) {
@@ -507,6 +534,19 @@
       }
     }
 
+    function closeAllResumeMenus() {
+      document.querySelectorAll('.resume-more-menu:not([hidden])').forEach(menu => {
+        menu.hidden = true;
+        menu.classList.remove('is-dropup');
+      });
+      document.querySelectorAll('[data-resume-more-toggle][aria-expanded="true"]').forEach(btn => {
+        btn.setAttribute('aria-expanded', 'false');
+      });
+      document.querySelectorAll('.resume-row.is-menu-open').forEach(row => {
+        row.classList.remove('is-menu-open');
+      });
+    }
+
     document.getElementById('my-list').addEventListener('click', event => {
       const retryButton = event.target.closest('[data-retry-resumes]');
       if (retryButton) {
@@ -514,9 +554,68 @@
         return;
       }
 
+      const moreToggle = event.target.closest('[data-resume-more-toggle]');
+      if (moreToggle) {
+        const wrap = moreToggle.closest('.resume-more-wrap');
+        const menu = wrap && wrap.querySelector('.resume-more-menu');
+        const row = moreToggle.closest('.resume-row');
+        const willOpen = menu ? menu.hidden : false;
+        closeAllResumeMenus();
+        if (willOpen && menu) {
+          const toggleRect = moreToggle.getBoundingClientRect();
+          const spaceBelow = window.innerHeight - toggleRect.bottom;
+          menu.classList.toggle('is-dropup', spaceBelow < 210 && toggleRect.top > 210);
+          menu.hidden = false;
+          moreToggle.setAttribute('aria-expanded', 'true');
+          if (row) row.classList.add('is-menu-open');
+        }
+        return;
+      }
+
+      const menuAction = event.target.closest('.resume-more-item');
+      if (menuAction) {
+        closeAllResumeMenus();
+      }
+
       const deleteButton = event.target.closest('[data-delete-resume]');
       if (deleteButton) {
         openDeleteResumeDialog(deleteButton.getAttribute('data-delete-resume'));
+      }
+    });
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.resume-more-wrap')) {
+        closeAllResumeMenus();
+      }
+    });
+    document.addEventListener('keydown', event => {
+      const openMenu = document.querySelector('.resume-more-menu:not([hidden])');
+      if (!openMenu) return;
+
+      if (event.key === 'Escape') {
+        const toggle = openMenu.closest('.resume-more-wrap')?.querySelector('[data-resume-more-toggle]');
+        closeAllResumeMenus();
+        toggle?.focus();
+        return;
+      }
+
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const items = [...openMenu.querySelectorAll('.resume-more-item')];
+        if (!items.length) return;
+        event.preventDefault();
+        const idx = items.indexOf(document.activeElement);
+        const dir = event.key === 'ArrowDown' ? 1 : -1;
+        items[(idx + dir + items.length) % items.length]?.focus();
+        return;
+      }
+
+      if (!event.altKey && !event.ctrlKey && !event.metaKey) {
+        const key = event.key.toLowerCase();
+        const shortcutTarget = openMenu.querySelector(`[data-menu-shortcut="${key === 'delete' ? 'backspace' : key}"]`);
+        if (shortcutTarget) {
+          event.preventDefault();
+          shortcutTarget.click();
+        }
       }
     });
     deleteResumeCancelButton.addEventListener('click', () => {
@@ -550,7 +649,10 @@
       if (e.target.id === 'dash-modal-backdrop') closeDashModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeDashModal();
+      if (e.key === 'Escape') {
+        closeDashModal();
+        closeAllResumeMenus();
+      }
     });
 
     render();
