@@ -2,6 +2,7 @@
   const form = document.getElementById('feedback-form');
   if (!form) return;
 
+  const feedbackCard = document.getElementById('feedback-card');
   const status = document.getElementById('feedback-status');
   const nameField = document.getElementById('feedback-name');
   const emailField = document.getElementById('feedback-email');
@@ -137,11 +138,8 @@
         message
       });
 
-      form.reset();
-      nameField.value = name;
-      emailField.value = email;
-      updateSelectedStars(0);
-      showStatus('Thank you! Your feedback has been saved.', 'success');
+      window.location.href = 'dashboard.html?feedback=submitted';
+      return;
     } catch (error) {
       showStatus(
         error instanceof Error && Number.isInteger(error.status)
