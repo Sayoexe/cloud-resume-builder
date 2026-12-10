@@ -1,8 +1,8 @@
 const TEMPLATE_STYLES = {
-  modern: "CSS/tpl-tech.css",
-  classic: "CSS/tpl-classic.css",
-  creative: "CSS/tpl-creative.css",
-  minimal: "CSS/tpl-minimal.css"
+  modern: "css/tpl-tech.css",
+  classic: "css/tpl-classic.css",
+  creative: "css/tpl-creative.css",
+  minimal: "css/tpl-minimal.css"
 };
 
 const builderParams = new URLSearchParams(window.location.search);

@@ -12,8 +12,8 @@
     const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
-  <link rel="stylesheet" href="CSS/style.css">
-  <script defer src="JS/navbar.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/navbar.js"></script>
 </head>
 <body>
   <div id="site-nav-root"></div>
@@ -46,8 +46,8 @@
     <div id="viewer-modal" class="card viewer-modal"></div>
   </div>
 
-  <script src="JS/app.js"></script>
-  <script src="JS/public-resumes.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/public-resumes.js"></script>
   <script>
     let publicResumes = [];
 

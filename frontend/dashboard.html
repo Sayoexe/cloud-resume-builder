@@ -12,8 +12,8 @@
     const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
-  <link rel="stylesheet" href="CSS/style.css">
-  <script defer src="JS/navbar.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/navbar.js"></script>
 </head>
 <body data-auth-required="true">
   <div id="site-nav-root"></div>
@@ -76,7 +76,7 @@
     </div>
   </dialog>
 
-  <script src="JS/app.js"></script>
+  <script src="js/app.js"></script>
   <script>
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user && user.email) {
