@@ -17,10 +17,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link id="template-css" rel="stylesheet" href="css/tpl-tech.css?v=2">
-  <script defer src="js/navbar.js"></script>
 </head>
 <body data-auth-required="true">
   <div id="site-nav-root"></div>
+  <div id="site-copyright" class="site-copyright no-print" aria-label="Copyright Cloudfolio">© Cloudfolio</div>
+  <script src="js/navbar.js"></script>
 
   <div class="container grid-2 builder-layout">
     <div class="card no-print builder-form">
@@ -131,6 +132,25 @@
       </div>
     </div>
   </div>
+  <dialog id="pdf-export-dialog" class="logout-dialog no-print" aria-labelledby="pdf-export-title">
+    <form class="logout-dialog-card" method="dialog">
+      <span class="eyebrow">Export PDF</span>
+      <h2 id="pdf-export-title">Choose page aspect ratio</h2>
+      <p>Select the page format and aspect ratio for your downloaded PDF.</p>
+      <select id="pdf-aspect-select" aria-label="Page aspect ratio">
+        <option value="A4 portrait">A4 Portrait (1 : 1.414)</option>
+        <option value="letter portrait">US Letter Portrait (8.5 : 11)</option>
+        <option value="A4 landscape">A4 Landscape (1.414 : 1)</option>
+        <option value="legal portrait">US Legal Portrait (8.5 : 14)</option>
+        <option value="297mm 167mm">Widescreen 16:9 (297 × 167 mm)</option>
+        <option value="210mm 210mm">Square 1:1 (210 × 210 mm)</option>
+      </select>
+      <div class="logout-dialog-actions">
+        <button class="btn btn-outline" type="submit" value="cancel">Cancel</button>
+        <button class="btn" id="confirm-pdf-download-btn" type="submit" value="confirm">Download PDF</button>
+      </div>
+    </form>
+  </dialog>
   <script src="js/app.js"></script>
   <script src="js/ats.js"></script>
   <script>

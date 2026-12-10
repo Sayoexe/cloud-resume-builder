@@ -1,3 +1,4 @@
+(() => {
 const TEMPLATE_STYLES = {
   modern: "css/tpl-tech.css",
   classic: "css/tpl-classic.css",
@@ -85,6 +86,7 @@ function updateResume() {
   setPreviewText("prev-languages", fields.languages, "section-languages");
   renderSkills(fields.skills);
   document.getElementById("resume-preview-empty").hidden = hasResumeDetails;
+  fitPreviewToScreen();
 }
 
 function showBuilderMessage(message, type) {
@@ -135,6 +137,20 @@ function hydrateResume(resume) {
   const requestedTemplate = builderParams.get("template") || content.template;
   setTemplate(getTemplateId(requestedTemplate));
   updateResume();
+}
+
+function fitPreviewToScreen() {
+  const preview = document.getElementById("resume-preview");
+  if (!preview) return;
+  preview.style.zoom = "";
+  if (window.innerWidth <= 900) return;
+
+  const maxHeight = Math.max(360, window.innerHeight - 108);
+  const naturalHeight = preview.scrollHeight;
+  if (naturalHeight > maxHeight) {
+    const scale = Math.max(0.58, Number((maxHeight / naturalHeight).toFixed(3)));
+    preview.style.zoom = String(scale);
+  }
 }
 
 async function loadResumeForEditing() {
@@ -290,20 +306,57 @@ if (atsCheckButton) {
     }
   });
 }
+const pdfExportDialog = document.getElementById("pdf-export-dialog");
+const pdfAspectSelect = document.getElementById("pdf-aspect-select");
+
+function applyPrintPageSize(sizeValue) {
+  let styleEl = document.getElementById("dynamic-print-page-style");
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = "dynamic-print-page-style";
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `@media print { @page { size: ${sizeValue || "A4 portrait"}; margin: 12mm; } }`;
+}
+
 document.getElementById("download-pdf-btn").addEventListener("click", () => {
   updateResume();
+  fitPreviewToScreen();
   const fields = getFieldValues();
   if (!Object.values(fields).some(Boolean)) {
     showBuilderMessage("Add your resume details first, or click Load example to preview PDF export.", "error");
     return;
   }
-  const originalTitle = document.title;
-  document.title = `${fields.fullName || "Resume"} - CloudFolio Resume`;
-  window.print();
-  setTimeout(() => {
-    document.title = originalTitle;
-  }, 300);
+  if (pdfExportDialog && typeof pdfExportDialog.showModal === "function") {
+    pdfExportDialog.showModal();
+  } else {
+    applyPrintPageSize(pdfAspectSelect ? pdfAspectSelect.value : "A4 portrait");
+    window.print();
+  }
 });
+
+if (pdfExportDialog) {
+  pdfExportDialog.addEventListener("close", () => {
+    if (pdfExportDialog.returnValue !== "confirm") return;
+    const fields = getFieldValues();
+    const chosenSize = pdfAspectSelect ? pdfAspectSelect.value : "A4 portrait";
+    applyPrintPageSize(chosenSize);
+    const preview = document.getElementById("resume-preview");
+    if (preview) preview.style.zoom = "";
+    const originalTitle = document.title;
+    document.title = `${fields.fullName || "Resume"} - CloudFolio Resume`;
+    window.print();
+    setTimeout(() => {
+      document.title = originalTitle;
+      fitPreviewToScreen();
+    }, 300);
+  });
+  pdfExportDialog.addEventListener("click", (event) => {
+    if (event.target === pdfExportDialog) pdfExportDialog.close("cancel");
+  });
+}
+
+window.addEventListener("resize", fitPreviewToScreen);
 
 const loadExampleButton = document.getElementById("load-example-btn");
 if (loadExampleButton) {
@@ -327,8 +380,10 @@ if (loadExampleButton) {
       if (el) el.value = value;
     });
     updateResume();
-    showBuilderMessage("Example resume loaded. Switch templates or click Download PDF anytime.", "success");
+    requestAnimationFrame(fitPreviewToScreen);
+    showBuilderMessage("Example resume loaded right beside your form. Click Download PDF anytime.", "success");
   });
 }
 
 loadResumeForEditing();
+})();

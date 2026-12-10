@@ -13,13 +13,14 @@
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
   <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/navbar.js"></script>
 </head>
 <body>
   <div id="site-nav-root"></div>
+  <div id="site-copyright" class="site-copyright no-print" aria-label="Copyright Cloudfolio">© Cloudfolio</div>
+  <script src="js/navbar.js"></script>
   <main class="auth-shell">
     <div class="card auth-card auth-choice">
-      <div class="eyebrow">Your next opportunity starts here</div>
+      <div class="eyebrow">Account</div>
       <h1>Get started with CloudFolio</h1>
       <p class="muted">Create an account to build your resume, or log in to continue where you left off.</p>
       <div class="auth-choice-actions">

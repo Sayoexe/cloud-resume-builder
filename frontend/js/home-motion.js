@@ -7,72 +7,31 @@ async function initHomeMotion() {
     const { animate, stagger, inView } = await import("https://cdn.jsdelivr.net/npm/motion@latest/+esm");
     document.documentElement.classList.add("motion-js");
 
-    // 1. Hero copy staggered entrance
-    const heroItems = document.querySelectorAll(".hero-copy > *");
-    if (heroItems.length) {
-      animate(
-        heroItems,
-        { opacity: [0, 1], y: [18, 0] },
-        { duration: 0.65, delay: stagger(0.08), ease: [0.22, 1, 0.36, 1] }
-      );
-    }
-
-    // 2. Fanned back resume sheets -> entrance & gentle autonomous fanning
+    // 1. Fanned back resume sheets -> gentle autonomous floating (no post-paint opacity reset)
     const backLeft = document.querySelector(".sheet-back-left");
     const backRight = document.querySelector(".sheet-back-right");
     if (backLeft) {
-      const enterL = animate(
+      animate(
         backLeft,
-        { opacity: [0, 0.85], x: [-15, -44], y: [20, 10], rotate: [-2, -9] },
-        { duration: 0.8, delay: 0.16, ease: [0.22, 1, 0.36, 1] }
+        { x: [-44, -54, -44], y: [10, 4, 10], rotate: [-9, -12, -9] },
+        { duration: 7, repeat: Infinity, ease: "easeInOut" }
       );
-      enterL.finished.then(() => {
-        animate(
-          backLeft,
-          { x: [-44, -54, -44], y: [10, 4, 10], rotate: [-9, -12, -9] },
-          { duration: 7, repeat: Infinity, ease: "easeInOut" }
-        );
-      });
     }
     if (backRight) {
-      const enterR = animate(
+      animate(
         backRight,
-        { opacity: [0, 0.85], x: [15, 46], y: [20, 14], rotate: [2, 8] },
-        { duration: 0.8, delay: 0.22, ease: [0.22, 1, 0.36, 1] }
+        { x: [46, 56, 46], y: [14, 6, 14], rotate: [8, 11, 8] },
+        { duration: 7.4, repeat: Infinity, ease: "easeInOut" }
       );
-      enterR.finished.then(() => {
-        animate(
-          backRight,
-          { x: [46, 56, 46], y: [14, 6, 14], rotate: [8, 11, 8] },
-          { duration: 7.4, repeat: Infinity, ease: "easeInOut" }
-        );
-      });
     }
 
-    // 3. Front crafted resume sheet -> continuous levitation
+    // 2. Front crafted resume sheet -> continuous levitation
     const frontSheet = document.querySelector(".sheet-front");
     if (frontSheet) {
-      const enterF = animate(
-        frontSheet,
-        { opacity: [0, 1], scale: [0.92, 1], y: [24, 0] },
-        { duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }
-      );
-      enterF.finished.then(() => {
-        animate(
-          frontSheet,
-          { y: [0, -9, 0], rotate: [0, 0.7, 0, -0.5, 0] },
-          { duration: 6.4, repeat: Infinity, ease: "easeInOut" }
-        );
-      });
-    }
-
-    // 4. Staggered skill tags inside the front resume sheet
-    const craftTags = document.querySelectorAll(".craft-tags .craft-tag");
-    if (craftTags.length) {
       animate(
-        craftTags,
-        { opacity: [0, 1], scale: [0.86, 1], y: [8, 0] },
-        { duration: 0.45, delay: stagger(0.08, { startDelay: 0.35 }), ease: [0.22, 1, 0.36, 1] }
+        frontSheet,
+        { y: [0, -9, 0], rotate: [0, 0.7, 0, -0.5, 0] },
+        { duration: 6.4, repeat: Infinity, ease: "easeInOut" }
       );
     }
 
@@ -160,4 +119,5 @@ async function initHomeMotion() {
   }
 }
 
+window.initHomeMotion = initHomeMotion;
 initHomeMotion();

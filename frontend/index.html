@@ -17,15 +17,15 @@
   <link rel="stylesheet" href="css/tpl-classic.css">
   <link rel="stylesheet" href="css/tpl-creative.css">
   <link rel="stylesheet" href="css/tpl-minimal.css">
-  <script defer src="js/navbar.js"></script>
 </head>
 <body>
   <div id="site-nav-root"></div>
+  <div id="site-copyright" class="site-copyright no-print" aria-label="Copyright Cloudfolio">© Cloudfolio</div>
+  <script src="js/navbar.js"></script>
 
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow">The modern resume workspace</div>
         <h1>Turn your experience into <span>your next opportunity.</span></h1>
         <p>Build a polished resume with professional templates, helpful community feedback, and a simple way to share your work.</p>
         <div class="hero-actions">
@@ -227,6 +227,7 @@
   <script src="js/templates.js"></script>
   <script type="module" src="js/home-motion.js"></script>
   <script>
+    (() => {
     let homePublicResumes = [];
 
     function drawHomePublicResumes() {
@@ -253,11 +254,13 @@
       await openPublicResumeModal(r, homePublicResumes, drawHomePublicResumes);
     }
 
+    window.viewResume = viewResume;
     initViewerModalEvents();
     fetchPublicResumes().then(items => {
       homePublicResumes = items;
       drawHomePublicResumes();
     });
+    })();
   </script>
 </body>
 </html>
