@@ -13,6 +13,17 @@ function getResumeTimestamp(resume) {
   return Number.isNaN(ts) ? 0 : ts;
 }
 
+function getCachedPublicResumes() {
+  try {
+    const raw = sessionStorage.getItem("cloudfolio_public_resumes_v1");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchPublicResumes() {
   try {
     const data = await apiRequest("/resumes/public", "GET");
@@ -20,10 +31,15 @@ async function fetchPublicResumes() {
     const publicItems = allItems.filter((r) => r && r.isPublic === true);
     publicItems.sort((a, b) => getResumeTimestamp(b) - getResumeTimestamp(a));
     localStorage.removeItem("public_resumes_cache");
+    try {
+      sessionStorage.setItem("cloudfolio_public_resumes_v1", JSON.stringify(publicItems));
+    } catch {}
     return publicItems;
   } catch (err) {
     console.error("Failed to load public resumes from AWS:", err);
     localStorage.removeItem("public_resumes_cache");
+    const cached = getCachedPublicResumes();
+    if (cached) return cached;
     showToast("Public resumes could not be refreshed. Please try again.", "error");
     return [];
   }

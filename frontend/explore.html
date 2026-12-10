@@ -151,8 +151,16 @@
     }
 
     async function renderPublic() {
-      publicResumes = await fetchPublicResumes();
-      drawCards();
+      const cached = typeof getCachedPublicResumes === 'function' ? getCachedPublicResumes() : null;
+      if (cached) {
+        publicResumes = cached;
+        drawCards();
+      }
+      const fresh = await fetchPublicResumes();
+      if (!cached || JSON.stringify(fresh) !== JSON.stringify(publicResumes)) {
+        publicResumes = fresh;
+        drawCards();
+      }
     }
 
     async function viewResume(id) {
