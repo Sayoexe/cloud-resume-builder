@@ -48,23 +48,58 @@
       <form id="account-profile-form" class="account-form" novalidate>
         <div class="account-form-grid">
           <div class="account-field">
-            <label for="account-name">Full name</label>
-            <input id="account-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="account-profile-status">
+            <label for="account-name">Name</label>
+            <input id="account-name" name="name" type="text" autocomplete="name" maxlength="120" readonly>
           </div>
           <div class="account-field">
-            <label for="account-email">Email address</label>
-            <input id="account-email" name="email" type="email" autocomplete="email" readonly aria-describedby="account-email-help">
-            <span class="account-field-help" id="account-email-help">Your email address is used for sign-in and cannot be changed here.</span>
+            <label for="account-email">Email Address</label>
+            <div class="account-editable-control">
+              <input id="account-email" name="email" type="email" autocomplete="email" required readonly aria-describedby="account-profile-status">
+              <button class="account-edit-toggle" type="button" data-edit-field="account-email" aria-label="Edit email address" title="Edit email address">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="account-field">
+            <label for="account-contact">Phone Number</label>
+            <div class="account-editable-control">
+              <input id="account-contact" name="contactNumber" type="tel" autocomplete="tel" placeholder="Not provided" readonly aria-describedby="account-profile-status">
+              <button class="account-edit-toggle" type="button" data-edit-field="account-contact" aria-label="Edit phone number" title="Edit phone number">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="account-field">
+            <label for="account-type">Role</label>
+            <div class="account-editable-control">
+              <select id="account-type" name="accountType" disabled aria-describedby="account-profile-status">
+                <option value="">Not specified</option>
+                <option value="student">Student</option>
+                <option value="working_professional">Working Professional</option>
+              </select>
+              <button class="account-edit-toggle" type="button" data-edit-field="account-type" aria-label="Edit role" title="Edit role">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
         <div class="account-form-footer">
           <p class="account-status" id="account-profile-status" role="status" aria-live="polite"></p>
-          <button class="btn" type="submit" id="save-profile-button">Save changes</button>
+          <button class="btn" type="submit" id="save-profile-button" disabled>Save changes</button>
         </div>
       </form>
     </section>
 
-    <section class="account-card card" aria-labelledby="account-password-title">
+    <section class="account-card card account-password-summary" aria-labelledby="account-password-title">
       <div class="account-card-heading">
         <span class="account-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -73,40 +108,12 @@
           </svg>
         </span>
         <div>
-          <h2 id="account-password-title">Change password</h2>
-          <p>Use your current password to set a new one. Your password must be at least 8 characters.</p>
+          <h2 id="account-password-title">Password &amp; Security</h2>
+          <p>Verify your current password before setting a new password for your account.</p>
+          <p class="account-status" id="account-password-summary-status" role="status" aria-live="polite"></p>
         </div>
       </div>
-      <form id="account-password-form" class="account-form" novalidate>
-        <div class="account-form-grid">
-          <div class="account-field">
-            <label for="current-password">Current password</label>
-            <div class="account-password-control">
-              <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
-              <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show current password" aria-controls="current-password" aria-pressed="false"></button>
-            </div>
-          </div>
-          <div class="account-field">
-            <label for="new-password">New password</label>
-            <div class="account-password-control">
-              <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required aria-describedby="account-password-hint">
-              <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show new password" aria-controls="new-password" aria-pressed="false"></button>
-            </div>
-            <span class="account-field-help" id="account-password-hint">At least 8 characters.</span>
-          </div>
-          <div class="account-field account-field-confirm">
-            <label for="confirm-password">Confirm new password</label>
-            <div class="account-password-control">
-              <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required>
-              <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show password confirmation" aria-controls="confirm-password" aria-pressed="false"></button>
-            </div>
-          </div>
-        </div>
-        <div class="account-form-footer">
-          <p class="account-status" id="account-password-status" role="status" aria-live="polite"></p>
-          <button class="btn" type="submit" id="change-password-button">Update password</button>
-        </div>
-      </form>
+      <button class="btn" type="button" id="open-update-password">Update Password</button>
     </section>
 
     <section class="account-danger card" aria-labelledby="account-danger-title">
@@ -118,6 +125,40 @@
       <button class="btn account-danger-button" type="button" id="open-delete-account">Delete My Account</button>
     </section>
   </main>
+
+  <dialog class="account-delete-dialog" id="update-password-dialog" aria-labelledby="update-password-dialog-title" aria-describedby="update-password-dialog-description">
+    <form class="account-delete-card" id="account-password-form" novalidate>
+      <span class="eyebrow">Account security</span>
+      <h2 id="update-password-dialog-title">Update Password</h2>
+      <p id="update-password-dialog-description">Enter your current password first, then enter your new password (at least 8 characters).</p>
+      <div class="account-field">
+        <label for="current-password">Current Password</label>
+        <div class="account-password-control">
+          <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+          <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show current password" aria-controls="current-password" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="account-field">
+        <label for="new-password">New Password</label>
+        <div class="account-password-control">
+          <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required disabled>
+          <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show new password" aria-controls="new-password" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="account-field">
+        <label for="confirm-password">Confirm New Password</label>
+        <div class="account-password-control">
+          <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required disabled>
+          <button class="account-password-toggle" type="button" data-password-toggle aria-label="Show password confirmation" aria-controls="confirm-password" aria-pressed="false"></button>
+        </div>
+      </div>
+      <p class="account-status" id="account-password-status" role="status" aria-live="polite"></p>
+      <div class="account-dialog-actions">
+        <button class="btn btn-outline" type="button" id="cancel-update-password">Cancel</button>
+        <button class="btn" type="submit" id="change-password-button" disabled>Update password</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog class="account-delete-dialog" id="delete-account-dialog" aria-labelledby="delete-account-dialog-title" aria-describedby="delete-account-dialog-description">
     <form class="account-delete-card" id="delete-account-form" novalidate>

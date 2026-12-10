@@ -72,7 +72,6 @@
       <span class="eyebrow">Resume management</span>
       <h2 id="delete-resume-title">Delete this resume?</h2>
       <p id="delete-resume-description">Are you sure you want to permanently delete this resume? This action cannot be undone.</p>
-      <p class="delete-resume-status" id="delete-resume-status" role="status" aria-live="polite"></p>
       <div class="delete-resume-dialog-actions">
         <button class="btn btn-outline" type="button" data-delete-resume-cancel>Cancel</button>
         <button class="btn delete-resume-confirm" type="button" data-delete-resume-confirm>
@@ -97,7 +96,6 @@
     let isDeletingResume = false;
 
     const deleteResumeDialog = document.getElementById('delete-resume-dialog');
-    const deleteResumeStatus = document.getElementById('delete-resume-status');
     const deleteResumeCancelButton = deleteResumeDialog.querySelector('[data-delete-resume-cancel]');
     const deleteResumeConfirmButton = deleteResumeDialog.querySelector('[data-delete-resume-confirm]');
     const deleteResumeConfirmLabel = deleteResumeDialog.querySelector('[data-delete-resume-confirm-label]');
@@ -284,14 +282,9 @@
     function openDeleteResumeDialog(resumeId) {
       if (!resumeId || isDeletingResume) return;
       const resume = resumesList.find(item => getResumeId(item) === resumeId);
-      if (!resume) {
-        showToast('This resume is no longer available. Refresh the dashboard and try again.', 'error');
-        return;
-      }
+      if (!resume) return;
 
       pendingDeleteResumeId = resumeId;
-      deleteResumeStatus.className = 'delete-resume-status';
-      deleteResumeStatus.textContent = '';
       deleteResumeDialog.showModal();
     }
 
@@ -299,23 +292,27 @@
       const resumeId = pendingDeleteResumeId;
       if (!resumeId || isDeletingResume) return;
 
+      const targetResume = resumesList.find(item => getResumeId(item) === resumeId);
+      const ownerEmail = (user && user.email)
+        || (targetResume && (targetResume.ownerEmail || targetResume.email))
+        || '';
+
       isDeletingResume = true;
       deleteResumeConfirmButton.disabled = true;
       deleteResumeCancelButton.disabled = true;
       deleteResumeConfirmLabel.textContent = 'Deleting...';
-      deleteResumeStatus.className = 'delete-resume-status';
-      deleteResumeStatus.textContent = 'Deleting resume...';
 
       try {
-        await apiRequest('/resumes/delete', 'DELETE', { resumeId });
+        await apiRequest('/resumes/delete', 'DELETE', {
+          resumeId,
+          ownerEmail
+        });
       } catch (error) {
-        const message = error && Number.isInteger(error.status) && error.message
-          ? error.message
-          : 'Could not delete this resume. Please try again.';
-        deleteResumeStatus.className = 'delete-resume-status error';
-        deleteResumeStatus.textContent = message;
-        showToast(message, 'error');
-        return;
+        console.error('Could not delete resume:', error);
+        if (!error || error.status !== 404) {
+          if (deleteResumeDialog.open) deleteResumeDialog.close();
+          return;
+        }
       } finally {
         isDeletingResume = false;
         deleteResumeConfirmButton.disabled = false;
@@ -331,7 +328,6 @@
       }
       updateDashboardSummary();
       pendingDeleteResumeId = '';
-      deleteResumeStatus.textContent = '';
       if (deleteResumeDialog.open) deleteResumeDialog.close();
       showToast('Resume deleted successfully!', 'success');
     }
@@ -533,8 +529,6 @@
     deleteResumeDialog.addEventListener('close', () => {
       if (isDeletingResume) return;
       pendingDeleteResumeId = '';
-      deleteResumeStatus.className = 'delete-resume-status';
-      deleteResumeStatus.textContent = '';
     });
     deleteResumeDialog.addEventListener('click', event => {
       if (event.target === deleteResumeDialog && !isDeletingResume) {

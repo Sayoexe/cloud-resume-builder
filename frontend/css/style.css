@@ -400,13 +400,18 @@ a { color: inherit; }
   color: var(--danger-color);
 }
 
+dialog {
+  margin: auto;
+}
+
 .logout-dialog {
-  width: min(420px, calc(100vw - 32px));
+  width: min(340px, calc(100vw - 32px));
   max-width: none;
+  margin: auto;
   padding: 0;
   overflow: visible;
   border: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   background: transparent;
   color: var(--ink);
 }
@@ -417,25 +422,27 @@ a { color: inherit; }
 }
 .logout-dialog-card {
   display: grid;
-  gap: 12px;
-  padding: 26px;
+  gap: 8px;
+  padding: 18px 20px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 .logout-dialog-card h2 {
-  font-size: 21px;
+  font-size: 18px;
 }
 .logout-dialog-card p {
   color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 .logout-dialog-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 4px;
 }
 .logout-confirm {
   background: var(--danger-color);
@@ -446,11 +453,12 @@ a { color: inherit; }
 }
 
 .delete-resume-dialog {
-  width: min(440px, calc(100vw - 32px));
+  width: min(360px, calc(100vw - 32px));
   max-width: none;
+  margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   background: transparent;
   color: var(--ink);
 }
@@ -461,21 +469,21 @@ a { color: inherit; }
 }
 .delete-resume-dialog-card {
   display: grid;
-  gap: 12px;
-  padding: 26px;
+  gap: 8px;
+  padding: 18px 20px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.delete-resume-dialog-card h2 { font-size: 21px; }
-.delete-resume-dialog-card p { color: var(--muted); line-height: 1.6; }
+.delete-resume-dialog-card h2 { font-size: 18px; }
+.delete-resume-dialog-card p { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 .delete-resume-dialog-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 4px;
 }
 .delete-resume-confirm {
   background: var(--danger-color);
@@ -1260,9 +1268,123 @@ label {
 }
 .auth-workspace-visual {
   position: relative;
-  width: min(100%, 540px);
-  margin: clamp(18px, 2.3vw, 30px) auto 0;
-  perspective: 1100px;
+  width: min(100%, 420px);
+  margin: clamp(24px, 3vw, 40px) 0 0;
+}
+.career-horizon {
+  position: relative;
+  height: 176px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.02), transparent);
+  overflow: hidden;
+  pointer-events: none;
+}
+.horizon-glow {
+  position: absolute;
+  top: -14px;
+  right: 16px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%);
+  pointer-events: none;
+}
+.horizon-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.horizon-node {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transform: translate(-50%, 0);
+  pointer-events: none;
+}
+.horizon-node-1 { left: 14%; bottom: 16%; }
+.horizon-node-2 { left: 52%; bottom: 39%; }
+.horizon-node-3 { left: 86%; top: 12%; }
+.horizon-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--primary-soft-ink);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+.horizon-dot-star {
+  width: 11px;
+  height: 11px;
+  background: var(--amber-color);
+  box-shadow: 0 0 14px var(--amber-color);
+}
+.horizon-label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+[data-theme="christmas"] .auth-story-copy,
+[data-theme="christmas"] .auth-story-footer {
+  display: none;
+}
+[data-theme="christmas"] .auth-workspace-visual {
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+}
+.xmas-santa-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+.xmas-santa-glow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(230, 184, 76, 0.18) 0%, transparent 72%);
+  pointer-events: none;
+}
+.xmas-santa-svg {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 440px);
+  height: auto;
+  display: block;
+}
+.santa-dancer,
+.santa-head,
+.santa-arm-left,
+.santa-arm-right,
+.santa-leg-left,
+.santa-leg-right,
+.santa-shadow,
+.xmas-tree-star,
+.xmas-tree-light,
+.xmas-santa-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.santa-arm-left {
+  transform-origin: 95% 85%;
+}
+.santa-arm-right {
+  transform-origin: 5% 85%;
+}
+.santa-head {
+  transform-origin: 50% 85%;
 }
 .resume-workspace {
   position: relative;
@@ -1657,14 +1779,90 @@ label {
   font-size: 15px;
   line-height: 1.6;
 }
-.auth-form-panel label {
+.auth-form-panel label,
+.auth-field-label {
   display: block;
   margin-top: 15px;
   color: var(--ink-secondary);
   font-size: 14px;
   font-weight: 700;
 }
-.auth-form-panel input:not([type="checkbox"]) {
+.required-star {
+  color: var(--red);
+  margin-left: 2px;
+  font-weight: 800;
+}
+.auth-optional {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+.auth-role-fieldset {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+}
+.auth-role-fieldset .auth-field-label {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+.auth-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.auth-form-panel label.auth-role-option {
+  position: relative;
+  margin-top: 0;
+  cursor: pointer;
+}
+.auth-role-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.auth-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--input-bg);
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.auth-role-option:hover .auth-role-card {
+  border-color: var(--line-strong);
+}
+.auth-role-option input[type="radio"]:checked + .auth-role-card {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.auth-role-option input[type="radio"]:focus-visible + .auth-role-card {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.auth-role-title {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.auth-role-option input[type="radio"]:checked + .auth-role-card .auth-role-title {
+  color: var(--primary-soft-ink);
+}
+.auth-role-desc {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.auth-form-panel input:not([type="checkbox"]):not([type="radio"]) {
   min-height: 50px;
   margin: 8px 0 17px;
   padding: 13px 15px;
@@ -2257,30 +2455,34 @@ label {
 
 .toast-region {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 300;
   display: grid;
-  gap: 10px;
-  width: min(380px, calc(100vw - 32px));
+  gap: 8px;
+  width: min(320px, calc(100vw - 32px));
   pointer-events: none;
 }
 .app-toast {
-  padding: 14px 16px;
+  padding: 10px 14px;
   border: 1px solid var(--line-strong);
   border-left: 4px solid var(--green);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface-elevated);
   color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: center;
   box-shadow: var(--shadow);
   opacity: 0;
-  transform: translateY(8px);
+  transform: scale(0.96);
   transition: opacity 180ms ease, transform 180ms ease;
   pointer-events: auto;
   overflow-wrap: anywhere;
 }
 .app-toast-error { border-left-color: var(--red); }
-.app-toast.is-visible { opacity: 1; transform: translateY(0); }
+.app-toast.is-visible { opacity: 1; transform: scale(1); }
 
 /* =========================================================
    Responsive Breakpoints
@@ -2403,7 +2605,7 @@ label {
   .template-choice-actions .btn { flex: 1; }
   .template-demo-frame { height: 240px; }
   .template-demo-mini { width: 222.22%; transform: scale(0.45); }
-  .toast-region { right: 16px; bottom: 16px; }
+  .toast-region { width: min(300px, calc(100vw - 32px)); }
   .feedback-owner-item header { flex-direction: column; }
   .auth-story { padding-right: 18px; padding-left: 18px; }
   .auth-workspace-visual { max-width: 460px; }

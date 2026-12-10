@@ -267,6 +267,8 @@ def register_user(data):
     raw_email = data.get("email")
     raw_name = data.get("name")
     password = data.get("password")
+    raw_account_type = data.get("accountType")
+    raw_contact_number = data.get("contactNumber")
 
     if not isinstance(raw_email, str) or not isinstance(raw_name, str) or not isinstance(password, str):
         return json_response(400, {
@@ -296,19 +298,37 @@ def register_user(data):
             "message": "Password must contain at least 8 characters"
         })
 
+    account_type = raw_account_type.strip().lower() if isinstance(raw_account_type, str) else ""
+    if account_type and account_type not in ("student", "working_professional"):
+        return json_response(400, {
+            "message": "Choose a valid account type"
+        })
+
+    contact_number = raw_contact_number.strip() if isinstance(raw_contact_number, str) else ""
+    if contact_number and re.fullmatch(r"[+\d][\d\s()-]{6,19}", contact_number) is None:
+        return json_response(400, {
+            "message": "Enter a valid contact number"
+        })
+
     salt = secrets.token_bytes(16)
     password_hash = hash_password(password, salt)
+
+    user_item = {
+        "email": email,
+        "name": name,
+        "passwordHash": password_hash,
+        "salt": salt.hex(),
+        "passwordIterations": HASH_ITERATIONS
+    }
+    if account_type:
+        user_item["accountType"] = account_type
+    if contact_number:
+        user_item["contactNumber"] = contact_number
 
     try:
 
         users_table.put_item(
-            Item={
-                "email": email,
-                "name": name,
-                "passwordHash": password_hash,
-                "salt": salt.hex(),
-                "passwordIterations": HASH_ITERATIONS
-            },
+            Item=user_item,
             ConditionExpression="attribute_not_exists(email)"
         )
 
@@ -377,6 +397,8 @@ def login_user(data):
             "message": "Login successful",
             "email": user["email"],
             "name": user["name"],
+            "accountType": user.get("accountType", ""),
+            "contactNumber": user.get("contactNumber", ""),
             "sessionToken": create_session_token(
                 user["email"],
                 user["passwordHash"]
@@ -420,11 +442,17 @@ def get_account_profile(headers):
                 "message": "A valid login session is required"
             })
 
+        profile = {
+            "name": user.get("name", ""),
+            "email": user.get("email", email)
+        }
+        if user.get("accountType"):
+            profile["accountType"] = user.get("accountType", "")
+        if user.get("contactNumber"):
+            profile["contactNumber"] = user.get("contactNumber", "")
+
         return json_response(200, {
-            "profile": {
-                "name": user.get("name", ""),
-                "email": user.get("email", email)
-            },
+            "profile": profile,
             "deletionPending": user.get("accountStatus") == "deleting"
         })
     except Exception:
@@ -453,6 +481,48 @@ def update_account_profile(data, headers):
             "message": "Name must contain English letters and spaces only"
         })
 
+    raw_account_type = data.get("accountType")
+    has_account_type = "accountType" in data
+    account_type = ""
+    if has_account_type:
+        if raw_account_type is None:
+            account_type = ""
+        elif isinstance(raw_account_type, str):
+            account_type = raw_account_type.strip().lower()
+            if account_type and account_type not in ("student", "working_professional"):
+                return json_response(400, {
+                    "message": "Choose a valid account type"
+                })
+        else:
+            return json_response(400, {
+                "message": "Choose a valid account type"
+            })
+
+    raw_contact_number = data.get("contactNumber")
+    has_contact_number = "contactNumber" in data
+    contact_number = ""
+    if has_contact_number:
+        if raw_contact_number is None:
+            contact_number = ""
+        elif isinstance(raw_contact_number, str):
+            contact_number = raw_contact_number.strip()
+            if contact_number and re.fullmatch(r"[+\d][\d\s()-]{6,19}", contact_number) is None:
+                return json_response(400, {
+                    "message": "Enter a valid contact number"
+                })
+        else:
+            return json_response(400, {
+                "message": "Enter a valid contact number"
+            })
+
+    raw_email = data.get("newEmail")
+    has_new_email = isinstance(raw_email, str) and bool(raw_email.strip())
+    requested_email = raw_email.strip().lower() if has_new_email else ""
+    if has_new_email and not is_valid_registration_email(requested_email):
+        return json_response(400, {
+            "message": "Enter a valid email address"
+        })
+
     try:
         email = authenticate_session(headers)
     except Exception:
@@ -467,27 +537,96 @@ def update_account_profile(data, headers):
             "message": "A valid login session is required"
         })
 
+    if has_new_email and requested_email != email:
+        try:
+            existing_user = users_table.get_item(
+                Key={"email": email},
+                ConsistentRead=True
+            ).get("Item")
+            if not existing_user:
+                return json_response(401, {
+                    "message": "A valid login session is required"
+                })
+            if existing_user.get("accountStatus") not in (None, "active"):
+                return json_response(409, {
+                    "message": "Your account is being deleted and can no longer be updated"
+                })
+
+            new_user_item = dict(existing_user)
+            new_user_item["email"] = requested_email
+            new_user_item["name"] = name
+            if has_account_type:
+                new_user_item["accountType"] = account_type
+            if has_contact_number:
+                new_user_item["contactNumber"] = contact_number
+
+            users_table.put_item(
+                Item=new_user_item,
+                ConditionExpression="attribute_not_exists(email)"
+            )
+            users_table.delete_item(Key={"email": email})
+
+            profile = {
+                "name": name,
+                "email": requested_email
+            }
+            if new_user_item.get("accountType"):
+                profile["accountType"] = new_user_item["accountType"]
+            if new_user_item.get("contactNumber"):
+                profile["contactNumber"] = new_user_item["contactNumber"]
+
+            return json_response(200, {
+                "message": "Profile updated successfully",
+                "profile": profile,
+                "sessionToken": create_session_token(
+                    requested_email,
+                    existing_user["passwordHash"]
+                )
+            })
+        except users_table.meta.client.exceptions.ConditionalCheckFailedException:
+            return json_response(409, {
+                "message": "Email already registered"
+            })
+        except Exception:
+            print("Account email update failed")
+            traceback.print_exc()
+            return json_response(500, {
+                "message": "Unable to update your account information"
+            })
+
     try:
+        update_parts = ["#name = :name"]
+        expr_names = {"#name": "name"}
+        expr_values = {":name": name}
+        if has_account_type:
+            update_parts.append("accountType = :accountType")
+            expr_values[":accountType"] = account_type
+        if has_contact_number:
+            update_parts.append("contactNumber = :contactNumber")
+            expr_values[":contactNumber"] = contact_number
+
         users_table.update_item(
             Key={"email": email},
-            UpdateExpression="SET #name = :name",
+            UpdateExpression="SET " + ", ".join(update_parts),
             ConditionExpression=(
                 Attr("accountStatus").not_exists()
                 | Attr("accountStatus").eq("active")
             ),
-            ExpressionAttributeNames={
-                "#name": "name"
-            },
-            ExpressionAttributeValues={
-                ":name": name
-            }
+            ExpressionAttributeNames=expr_names,
+            ExpressionAttributeValues=expr_values
         )
+        profile = {
+            "name": name,
+            "email": email
+        }
+        if has_account_type:
+            profile["accountType"] = account_type
+        if has_contact_number:
+            profile["contactNumber"] = contact_number
+
         return json_response(200, {
             "message": "Profile updated successfully",
-            "profile": {
-                "name": name,
-                "email": email
-            }
+            "profile": profile
         })
     except users_table.meta.client.exceptions.ConditionalCheckFailedException:
         return json_response(409, {
