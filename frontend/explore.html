@@ -51,6 +51,27 @@
   <script>
     let publicResumes = [];
 
+    function getSearchRank(resume, query) {
+      const content = resume.content || {};
+      const title = String(resume.title || resume.name || '').trim().toLowerCase();
+      const owner = String(resume.owner || resume.ownerEmail || '').trim().toLowerCase();
+      const role = String(resume.role || '').trim().toLowerCase();
+      const skills = String(resume.skills || content.skills || '').trim().toLowerCase();
+
+      if (title.startsWith(query)) return 0;
+
+      const titleWords = title.split(/\s+/).filter(Boolean);
+      if (titleWords.some(word => word.startsWith(query)) || owner.startsWith(query)) return 1;
+
+      const ownerWords = owner.split(/\s+/).filter(Boolean);
+      if (title.includes(query) || ownerWords.some(word => word.startsWith(query)) || owner.includes(query)) return 2;
+
+      const skillItems = skills.split(',').map(s => s.trim()).filter(Boolean);
+      if (role.startsWith(query) || skillItems.some(skill => skill.startsWith(query))) return 3;
+
+      return 4;
+    }
+
     function getFilteredResumes() {
       const query = document.getElementById('community-search').value.trim().toLowerCase();
       const roleFilter = document.getElementById('community-role-filter').value;
@@ -78,6 +99,18 @@
       });
 
       filtered.sort((a, b) => {
+        if (query) {
+          const rankDiff = getSearchRank(a, query) - getSearchRank(b, query);
+          if (rankDiff !== 0) return rankDiff;
+
+          const titleA = String(a.title || a.name || '').trim().toLowerCase();
+          const titleB = String(b.title || b.name || '').trim().toLowerCase();
+          const titleCompare = titleA.localeCompare(titleB, undefined, { sensitivity: 'base' });
+          if (titleCompare !== 0) return titleCompare;
+
+          return (Number(b.views) || 0) - (Number(a.views) || 0);
+        }
+
         if (sortBy === 'name') {
           const titleA = (a.title || a.name || '').trim().toLowerCase();
           const titleB = (b.title || b.name || '').trim().toLowerCase();
