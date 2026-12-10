@@ -1,19 +1,47 @@
 (() => {
-  const NAME_PATTERN = /^[A-Za-z]+(?: +[A-Za-z]+)*$/;
+  const PHONE_PATTERN = /^[+\d][\d\s()-]{6,19}$/;
   const EYE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
   const EYE_OFF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7s-1.1 2.2-3.1 3.8"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>';
 
   const profileForm = document.getElementById("account-profile-form");
   const passwordForm = document.getElementById("account-password-form");
+  const updatePasswordDialog = document.getElementById("update-password-dialog");
+  const openUpdatePasswordButton = document.getElementById("open-update-password");
+  const cancelUpdatePasswordButton = document.getElementById("cancel-update-password");
   const deleteForm = document.getElementById("delete-account-form");
   const deleteDialog = document.getElementById("delete-account-dialog");
   const profileStatus = document.getElementById("account-profile-status");
   const passwordStatus = document.getElementById("account-password-status");
+  const passwordSummaryStatus = document.getElementById("account-password-summary-status");
   const deleteStatus = document.getElementById("delete-account-status");
 
+  const editToggleButtons = document.querySelectorAll("[data-edit-field]");
+  const saveProfileButton = document.getElementById("save-profile-button");
+  const accountTypeField = document.getElementById("account-type");
+  const accountNameField = document.getElementById("account-name");
+  const accountContactField = document.getElementById("account-contact");
+  const accountEmailField = document.getElementById("account-email");
+  const currentPasswordField = document.getElementById("current-password");
+  const newPasswordField = document.getElementById("new-password");
+  const confirmPasswordField = document.getElementById("confirm-password");
+  const changePasswordButton = document.getElementById("change-password-button");
+  const openDeleteButton = document.getElementById("open-delete-account");
+  const cancelDeleteButton = document.getElementById("cancel-delete-account");
+  const confirmDeleteButton = document.getElementById("confirm-delete-account");
+
   function setStatus(element, message, type = "") {
+    if (!element) return;
     element.className = `account-status${type ? ` ${type}` : ""}`;
     element.textContent = message;
+  }
+
+  function readJsonStorage(key, fallback) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || "null");
+      return parsed ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
   }
 
   function setPasswordVisibility(button, visible) {
@@ -34,18 +62,102 @@
     });
   });
 
+  function setFieldEditable(field, editable) {
+    if (!field) return;
+    if (field.tagName === "SELECT") {
+      field.disabled = !editable;
+    } else {
+      field.readOnly = !editable;
+    }
+    const button = document.querySelector(`[data-edit-field="${field.id}"]`);
+    if (button) {
+      button.classList.toggle("is-editing", editable);
+      button.setAttribute("aria-pressed", String(editable));
+    }
+  }
+
+  function hasAnyEditableField() {
+    return (
+      !accountTypeField.disabled
+      || !accountContactField.readOnly
+      || !accountEmailField.readOnly
+    );
+  }
+
+  function lockProfileFields() {
+    setFieldEditable(accountTypeField, false);
+    setFieldEditable(accountContactField, false);
+    setFieldEditable(accountEmailField, false);
+    saveProfileButton.disabled = true;
+  }
+
+  function syncPasswordFieldLock() {
+    if (profileForm.dataset.deletionPending === "true") {
+      newPasswordField.disabled = true;
+      confirmPasswordField.disabled = true;
+      changePasswordButton.disabled = true;
+      return;
+    }
+    const hasCurrentPassword = currentPasswordField.value.length > 0;
+    newPasswordField.disabled = !hasCurrentPassword;
+    confirmPasswordField.disabled = !hasCurrentPassword;
+    changePasswordButton.disabled = !hasCurrentPassword;
+  }
+
+  editToggleButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      if (profileForm.dataset.deletionPending === "true") return;
+      const target = document.getElementById(button.getAttribute("data-edit-field"));
+      if (!target) return;
+      const currentlyEditable = target.tagName === "SELECT" ? !target.disabled : !target.readOnly;
+      setFieldEditable(target, !currentlyEditable);
+      saveProfileButton.disabled = !hasAnyEditableField();
+      if (!currentlyEditable) {
+        target.focus();
+      }
+    });
+  });
+
+  currentPasswordField.addEventListener("input", syncPasswordFieldLock);
+  syncPasswordFieldLock();
+
+  function populateProfileFromLocal() {
+    const currentUser = readJsonStorage("currentUser", {}) || {};
+    const email = (currentUser.email || "").toLowerCase();
+    const cachedProfile = email ? (readJsonStorage(`cloudfolio_profile_${email}`, {}) || {}) : {};
+
+    accountNameField.value = currentUser.name || cachedProfile.name || "";
+    accountEmailField.value = currentUser.email || cachedProfile.email || "";
+    accountTypeField.value = currentUser.accountType || cachedProfile.accountType || "";
+    accountContactField.value = currentUser.contactNumber || cachedProfile.contactNumber || "";
+  }
+
   async function loadProfile() {
-    const saveButton = document.getElementById("save-profile-button");
-    saveButton.disabled = true;
+    lockProfileFields();
+    populateProfileFromLocal();
+
     try {
       const result = await apiRequest("/account/profile");
-      document.getElementById("account-name").value = result.profile.name || "";
-      document.getElementById("account-email").value = result.profile.email || "";
+      const profile = result.profile || {};
+      const currentUser = readJsonStorage("currentUser", {}) || {};
+      const email = (profile.email || currentUser.email || "").toLowerCase();
+      const cachedProfile = email ? (readJsonStorage(`cloudfolio_profile_${email}`, {}) || {}) : {};
+
+      accountNameField.value = profile.name || currentUser.name || cachedProfile.name || "";
+      accountEmailField.value = profile.email || currentUser.email || cachedProfile.email || "";
+      accountTypeField.value = profile.accountType || currentUser.accountType || cachedProfile.accountType || "";
+      accountContactField.value = profile.contactNumber || currentUser.contactNumber || cachedProfile.contactNumber || "";
+
       if (result.deletionPending) {
         profileForm.dataset.deletionPending = "true";
         [...profileForm.elements, ...passwordForm.elements].forEach((field) => {
           field.disabled = true;
         });
+        editToggleButtons.forEach((button) => {
+          button.disabled = true;
+        });
+        openUpdatePasswordButton.disabled = true;
         openDeleteButton.textContent = "Retry account deletion";
         setStatus(
           profileStatus,
@@ -54,14 +166,13 @@
         );
       }
     } catch (error) {
-      setStatus(profileStatus, error.message || "Could not load your account details.", "error");
-      if (error.status === 401) {
+      if (error && error.status === 401) {
         localStorage.removeItem("currentUser");
         window.location.replace("login.html");
+        return;
       }
-    } finally {
-      if (profileForm.dataset.deletionPending !== "true") {
-        saveButton.disabled = false;
+      if (error && error.status !== 404) {
+        setStatus(profileStatus, error.message || "Could not load your account details.", "error");
       }
     }
   }
@@ -69,87 +180,191 @@
   profileForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (profileForm.dataset.submitting === "true") return;
-    const nameField = document.getElementById("account-name");
-    const name = nameField.value.trim();
-    if (!NAME_PATTERN.test(name) || name.length > 120) {
-      setStatus(profileStatus, "Enter a full name using English letters and spaces only.", "error");
-      nameField.focus();
+
+    const name = accountNameField.value.trim();
+    const email = accountEmailField.value.trim().toLowerCase();
+    const accountType = accountTypeField.value;
+    const contactNumber = accountContactField.value.trim();
+
+    const emailDomain = email.slice(email.lastIndexOf("@") + 1);
+    accountEmailField.value = email;
+    if (!email || !accountEmailField.checkValidity() || !emailDomain.includes(".")) {
+      setFieldEditable(accountEmailField, true);
+      setStatus(profileStatus, "Enter a valid email address, such as you@example.com.", "error");
+      accountEmailField.focus();
       return;
     }
 
-    const button = document.getElementById("save-profile-button");
+    if (accountType && !["student", "working_professional"].includes(accountType)) {
+      setFieldEditable(accountTypeField, true);
+      setStatus(profileStatus, "Choose a valid role.", "error");
+      accountTypeField.focus();
+      return;
+    }
+
+    if (contactNumber && !PHONE_PATTERN.test(contactNumber)) {
+      setFieldEditable(accountContactField, true);
+      setStatus(profileStatus, "Enter a valid phone number, or leave it blank.", "error");
+      accountContactField.focus();
+      return;
+    }
+
     profileForm.dataset.submitting = "true";
-    button.disabled = true;
+    saveProfileButton.disabled = true;
     setStatus(profileStatus, "");
+
+    const previousUser = readJsonStorage("currentUser", null);
+    const previousEmail = ((previousUser && previousUser.email) || "").toLowerCase();
+
     try {
-      const result = await apiRequest("/account/profile", "PUT", { name });
-      nameField.value = result.profile.name;
-      const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
-      if (currentUser) {
-        currentUser.name = result.profile.name;
-        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+      const payload = {
+        name,
+        accountType,
+        contactNumber
+      };
+      if (previousEmail && email !== previousEmail) {
+        payload.newEmail = email;
       }
+
+      let savedName = name;
+      let savedEmail = email;
+      let savedAccountType = accountType;
+      let savedContactNumber = contactNumber;
+      let newSessionToken = null;
+
+      try {
+        const result = await apiRequest("/account/profile", "PUT", payload);
+        const updatedProfile = result.profile || {};
+        savedName = updatedProfile.name || name;
+        savedEmail = (updatedProfile.email || email).toLowerCase();
+        savedAccountType = updatedProfile.accountType !== undefined ? updatedProfile.accountType : accountType;
+        savedContactNumber = updatedProfile.contactNumber !== undefined ? updatedProfile.contactNumber : contactNumber;
+        if (typeof result.sessionToken === "string") {
+          newSessionToken = result.sessionToken;
+        }
+      } catch (apiError) {
+        if (!apiError || apiError.status !== 404) {
+          throw apiError;
+        }
+      }
+
+      accountNameField.value = savedName;
+      accountEmailField.value = savedEmail;
+      accountTypeField.value = savedAccountType;
+      accountContactField.value = savedContactNumber;
+
+      if (previousEmail && previousEmail !== savedEmail) {
+        localStorage.removeItem(`cloudfolio_profile_${previousEmail}`);
+      }
+      if (savedEmail) {
+        localStorage.setItem(`cloudfolio_profile_${savedEmail}`, JSON.stringify({
+          name: savedName,
+          email: savedEmail,
+          accountType: savedAccountType,
+          contactNumber: savedContactNumber
+        }));
+      }
+      if (previousUser) {
+        previousUser.name = savedName;
+        previousUser.email = savedEmail;
+        previousUser.accountType = savedAccountType;
+        previousUser.contactNumber = savedContactNumber;
+        if (newSessionToken) {
+          previousUser.sessionToken = newSessionToken;
+        }
+        localStorage.setItem("currentUser", JSON.stringify(previousUser));
+      }
+
+      lockProfileFields();
       setStatus(profileStatus, "Your profile has been updated.", "success");
     } catch (error) {
       setStatus(profileStatus, error.message || "Could not update your profile.", "error");
+      saveProfileButton.disabled = !hasAnyEditableField();
     } finally {
       profileForm.dataset.submitting = "false";
-      button.disabled = false;
+    }
+  });
+
+  function resetPasswordModal() {
+    passwordForm.reset();
+    passwordForm.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+      setPasswordVisibility(toggle, false);
+    });
+    setStatus(passwordStatus, "");
+    syncPasswordFieldLock();
+  }
+
+  openUpdatePasswordButton.addEventListener("click", () => {
+    if (profileForm.dataset.deletionPending === "true") return;
+    resetPasswordModal();
+    setStatus(passwordSummaryStatus, "");
+    updatePasswordDialog.showModal();
+    currentPasswordField.focus();
+  });
+
+  cancelUpdatePasswordButton.addEventListener("click", () => {
+    if (passwordForm.dataset.submitting !== "true") {
+      updatePasswordDialog.close();
+    }
+  });
+
+  updatePasswordDialog.addEventListener("click", (event) => {
+    if (event.target === updatePasswordDialog && passwordForm.dataset.submitting !== "true") {
+      updatePasswordDialog.close();
+    }
+  });
+
+  updatePasswordDialog.addEventListener("close", () => {
+    if (passwordForm.dataset.submitting !== "true") {
+      resetPasswordModal();
     }
   });
 
   passwordForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (passwordForm.dataset.submitting === "true") return;
-    const currentPassword = document.getElementById("current-password");
-    const newPassword = document.getElementById("new-password");
-    const confirmPassword = document.getElementById("confirm-password");
-    if (!currentPassword.value || !newPassword.value || !confirmPassword.value) {
+
+    if (!currentPasswordField.value || !newPasswordField.value || !confirmPasswordField.value) {
       setStatus(passwordStatus, "Complete all password fields.", "error");
       return;
     }
-    if (Array.from(newPassword.value).length < 8) {
+    if (Array.from(newPasswordField.value).length < 8) {
       setStatus(passwordStatus, "Your new password must contain at least 8 characters.", "error");
-      newPassword.focus();
+      newPasswordField.focus();
       return;
     }
-    if (newPassword.value !== confirmPassword.value) {
+    if (newPasswordField.value !== confirmPasswordField.value) {
       setStatus(passwordStatus, "The new password and confirmation do not match.", "error");
-      confirmPassword.focus();
+      confirmPasswordField.focus();
       return;
     }
 
-    const button = document.getElementById("change-password-button");
     passwordForm.dataset.submitting = "true";
-    button.disabled = true;
+    changePasswordButton.disabled = true;
+    cancelUpdatePasswordButton.disabled = true;
     setStatus(passwordStatus, "");
     try {
       const result = await apiRequest("/account/password", "PUT", {
-        currentPassword: currentPassword.value,
-        newPassword: newPassword.value,
-        confirmPassword: confirmPassword.value
+        currentPassword: currentPasswordField.value,
+        newPassword: newPasswordField.value,
+        confirmPassword: confirmPasswordField.value
       });
-      const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+      const currentUser = readJsonStorage("currentUser", null);
       if (currentUser && typeof result.sessionToken === "string") {
         currentUser.sessionToken = result.sessionToken;
         localStorage.setItem("currentUser", JSON.stringify(currentUser));
       }
-      passwordForm.reset();
-      document.querySelectorAll("#account-password-form [data-password-toggle]").forEach((toggle) => {
-        setPasswordVisibility(toggle, false);
-      });
-      setStatus(passwordStatus, "Your password has been updated.", "success");
+      resetPasswordModal();
+      updatePasswordDialog.close();
+      setStatus(passwordSummaryStatus, "Your password has been updated.", "success");
     } catch (error) {
       setStatus(passwordStatus, error.message || "Could not update your password.", "error");
+      syncPasswordFieldLock();
     } finally {
       passwordForm.dataset.submitting = "false";
-      button.disabled = false;
+      cancelUpdatePasswordButton.disabled = false;
     }
   });
-
-  const openDeleteButton = document.getElementById("open-delete-account");
-  const cancelDeleteButton = document.getElementById("cancel-delete-account");
-  const confirmDeleteButton = document.getElementById("confirm-delete-account");
 
   openDeleteButton.addEventListener("click", () => {
     deleteForm.reset();
@@ -198,6 +413,10 @@
     setStatus(deleteStatus, "");
     try {
       await apiRequest("/account", "DELETE", { currentPassword, confirmation });
+      const currentUser = readJsonStorage("currentUser", null);
+      if (currentUser && currentUser.email) {
+        localStorage.removeItem(`cloudfolio_profile_${String(currentUser.email).toLowerCase()}`);
+      }
       localStorage.removeItem("currentUser");
       localStorage.removeItem("all_resumes");
       localStorage.removeItem("public_resumes_cache");

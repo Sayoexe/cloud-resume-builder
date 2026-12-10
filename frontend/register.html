@@ -15,7 +15,7 @@
       ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark'
     );
   </script>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script defer src="js/navbar.js"></script>
 </head>
 <body>
@@ -56,18 +56,48 @@
         </div>
 
         <form class="auth-form" id="register-form" data-auth-form="register" novalidate>
-          <label for="register-name">Full name</label>
+          <fieldset class="auth-role-fieldset">
+            <legend class="auth-field-label">Create account as <span class="required-star" aria-hidden="true">*</span></legend>
+            <div class="auth-role-grid">
+              <label class="auth-role-option">
+                <input type="radio" name="accountType" value="student" checked required>
+                <span class="auth-role-card">
+                  <span class="auth-role-title">Student</span>
+                  <span class="auth-role-desc">Internships &amp; entry-level</span>
+                </span>
+              </label>
+              <label class="auth-role-option">
+                <input type="radio" name="accountType" value="working_professional" required>
+                <span class="auth-role-card">
+                  <span class="auth-role-title">Working Professional</span>
+                  <span class="auth-role-desc">Experienced &amp; career growth</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label for="register-name">Full name <span class="required-star" aria-hidden="true">*</span></label>
           <input
             id="register-name"
             name="name"
             type="text"
             autocomplete="name"
-            placeholder="Your name"
+            placeholder="Your full name"
             aria-describedby="register-message"
             required
           >
 
-          <label for="register-email">Email</label>
+          <label for="register-contact">Contact number <span class="auth-optional">(Optional)</span></label>
+          <input
+            id="register-contact"
+            name="contactNumber"
+            type="tel"
+            autocomplete="tel"
+            placeholder="e.g. +91 98765 43210"
+            aria-describedby="register-message"
+          >
+
+          <label for="register-email">Email <span class="required-star" aria-hidden="true">*</span></label>
           <input
             id="register-email"
             name="email"
@@ -78,7 +108,7 @@
             required
           >
 
-          <label for="register-password">Password</label>
+          <label for="register-password">Password <span class="required-star" aria-hidden="true">*</span></label>
           <div class="auth-password-field">
             <input
               id="register-password"
@@ -111,7 +141,7 @@
     </section>
   </main>
   <script src="js/app.js"></script>
-  <script src="js/auth-hero.js"></script>
+  <script src="js/auth-hero.js?v=6"></script>
   <script src="js/auth-forms.js"></script>
 </body>
 </html>

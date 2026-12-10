@@ -76,13 +76,81 @@
   margin: 5px 0 3px;
 }
 
-.account-field input {
+.account-field input,
+.account-field select {
   margin-bottom: 9px;
 }
 
-.account-field input[readonly] {
+.account-field input[readonly],
+.account-field select:disabled {
   opacity: 0.78;
-  cursor: not-allowed;
+  cursor: default;
+}
+
+.account-editable-control select:disabled {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.account-editable-control {
+  position: relative;
+}
+
+.account-editable-control input,
+.account-editable-control select {
+  padding-right: 46px;
+}
+
+.account-editable-control select:not(:disabled) {
+  padding-right: 54px;
+}
+
+.account-password-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.account-password-summary .account-card-heading {
+  margin-bottom: 0;
+}
+
+.account-password-summary .account-status:not(:empty) {
+  margin-top: 6px;
+}
+
+.account-edit-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-57%);
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.account-edit-toggle:hover,
+.account-edit-toggle:focus-visible,
+.account-edit-toggle.is-editing {
+  color: var(--primary-soft-ink);
+  background: var(--primary-soft);
+}
+
+.account-edit-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+
+.account-edit-toggle svg {
+  width: 17px;
+  height: 17px;
 }
 
 .account-field-help {
@@ -189,11 +257,12 @@
 }
 
 .account-delete-dialog {
-  width: min(520px, calc(100vw - 28px));
+  width: min(400px, calc(100vw - 28px));
   max-width: none;
+  margin: auto;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 18px;
+  border-radius: 16px;
   color: var(--ink);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -205,18 +274,19 @@
 }
 
 .account-delete-card {
-  padding: clamp(22px, 5vw, 32px);
+  padding: 18px 20px;
 }
 
 .account-delete-card h2 {
-  margin: 8px 0;
-  font: 800 24px/1.25 'Manrope', sans-serif;
+  margin: 6px 0;
+  font: 800 19px/1.25 'Manrope', sans-serif;
 }
 
 .account-delete-card > p:not(.account-status) {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   color: var(--muted);
-  line-height: 1.65;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
 .account-dialog-actions {
