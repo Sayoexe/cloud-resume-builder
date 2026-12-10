@@ -13,19 +13,19 @@
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
   <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/navbar.js"></script>
 </head>
 <body data-auth-required="true">
   <div id="site-nav-root"></div>
+  <div id="site-copyright" class="site-copyright no-print" aria-label="Copyright Cloudfolio">© Cloudfolio</div>
+  <script src="js/navbar.js"></script>
 
   <main class="container">
     <div class="workspace-header">
       <div>
-        <div class="eyebrow">Your workspace</div>
+        <div class="eyebrow">My Resumes</div>
         <h1 id="welcome-msg" style="margin-top:6px;">Welcome!</h1>
       </div>
       <div class="workspace-actions">
-        <span class="user-pill" id="user-email-pill">Signed in</span>
         <a href="explore.html" class="btn btn-outline btn-sm">Community</a>
         <a href="templates.html" class="btn btn-sm">+ New resume</a>
       </div>
@@ -84,10 +84,10 @@
   <script src="js/app.js"></script>
   <script src="js/ats.js"></script>
   <script>
+    (() => {
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (user && user.email) {
       document.getElementById('welcome-msg').innerText = `Welcome, ${user.name || 'Student'}!`;
-      document.getElementById('user-email-pill').innerText = user.email;
     }
 
     let resumesList = [];
@@ -655,6 +655,14 @@
       }
     });
 
+    Object.assign(window, {
+      resetDashboardFilters,
+      previewMyResume,
+      checkResumeAts,
+      viewResumeFeedback,
+      toggleVisibility,
+      closeDashModal
+    });
     render();
 
     const dashboardParams = new URLSearchParams(window.location.search);
@@ -668,6 +676,7 @@
       );
       showToast('Thank you for your feedback', 'success', 2000);
     }
+    })();
   </script>
 </body>
 </html>

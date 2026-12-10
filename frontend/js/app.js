@@ -252,54 +252,303 @@ function warmPublicResumesCache() {
 }
 
 function initInstantNavigation() {
-  window.navigateSmoothly = (url) => {
-    window.location.href = url;
-  };
-
-  if (window.location.protocol === "file:") return;
-
-  if (
-    typeof HTMLScriptElement !== "undefined"
-    && typeof HTMLScriptElement.supports === "function"
-    && HTMLScriptElement.supports("speculationrules")
-    && !document.querySelector('script[type="speculationrules"][data-cloudfolio]')
-  ) {
-    const rulesScript = document.createElement("script");
-    rulesScript.type = "speculationrules";
-    rulesScript.dataset.cloudfolio = "true";
-    rulesScript.textContent = JSON.stringify({
-      prerender: [
-        {
-          where: {
-            and: [
-              { href_matches: "/*.html*" },
-              { not: { selector_matches: "[data-no-prerender]" } }
-            ]
-          },
-          eagerness: "moderate"
-        },
-        {
-          urls: ["index.html", "explore.html", "support.html", "templates.html"],
-          eagerness: "eager"
-        }
-      ],
-      prefetch: [
-        {
-          where: { href_matches: "/*.html*" },
-          eagerness: "moderate"
-        }
-      ]
-    });
-    document.head.appendChild(rulesScript);
+  if (window.location.protocol === "file:") {
+    window.navigateSmoothly = (url) => {
+      window.location.href = url;
+    };
+    return;
   }
 
-  const prefetched = new Set();
-  function prefetchLink(anchor) {
-    if (!anchor || anchor.hasAttribute("download")) return;
+  const htmlCache = new Map();
+  const scriptCache = new Map();
+  const loadedOnceLibs = new Set();
+  const loadedStyles = new Set();
+  let navCounter = 0;
+
+  document.querySelectorAll('head link[rel="stylesheet"][href]').forEach((link) => {
+    try {
+      const u = new URL(link.href, window.location.href);
+      loadedStyles.add(`${u.pathname}${u.search}`);
+    } catch {}
+  });
+  document.querySelectorAll('script[src]').forEach((sc) => {
+    try {
+      const u = new URL(sc.src, window.location.href);
+      if (u.pathname.endsWith("/public-resumes.js") || u.pathname.endsWith("/home-motion.js")) {
+        loadedOnceLibs.add(`${u.pathname}${u.search}`);
+      }
+    } catch {}
+  });
+
+  function isShellNode(node) {
+    if (!(node instanceof Element)) return false;
+    const id = node.id;
+    if (
+      id === "site-nav-root"
+      || id === "site-copyright"
+      || id === "christmas-snow-canvas"
+      || id === "app-toast-region"
+    ) {
+      return true;
+    }
+    return node.tagName === "SCRIPT";
+  }
+
+  function isShellScriptUrl(pathname) {
+    return pathname.endsWith("/app.js") || pathname.endsWith("/navbar.js");
+  }
+
+  function preloadHtml(url) {
+    let resolved;
+    try {
+      resolved = new URL(url, window.location.href);
+    } catch {
+      return Promise.reject(new Error("Invalid URL"));
+    }
+    const cleanUrl = `${resolved.origin}${resolved.pathname}${resolved.search}`;
+    if (resolved.pathname.endsWith("/explore.html") || resolved.pathname.endsWith("explore.html")) {
+      warmPublicResumesCache();
+    }
+    if (htmlCache.has(cleanUrl)) return htmlCache.get(cleanUrl);
+    const promise = fetch(cleanUrl, { credentials: "same-origin" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load ${cleanUrl}`);
+        return res.text();
+      })
+      .catch((err) => {
+        htmlCache.delete(cleanUrl);
+        throw err;
+      });
+    htmlCache.set(cleanUrl, promise);
+    return promise;
+  }
+
+  function ensureStylesLoaded(nextDoc, baseUrl) {
+    const stylePromises = [];
+    nextDoc.querySelectorAll('head link[rel="stylesheet"][href]').forEach((link) => {
+      const rawHref = link.getAttribute("href");
+      if (!rawHref) return;
+      let resolved;
+      try {
+        resolved = new URL(rawHref, baseUrl);
+      } catch {
+        return;
+      }
+      const key = `${resolved.pathname}${resolved.search}`;
+      if (loadedStyles.has(key)) {
+        if (link.id && !document.getElementById(link.id)) {
+          const existing = [...document.head.querySelectorAll('link[rel="stylesheet"]')].find((el) => {
+            try {
+              const u = new URL(el.href, window.location.href);
+              return `${u.pathname}${u.search}` === key;
+            } catch {
+              return false;
+            }
+          });
+          if (existing) existing.id = link.id;
+        }
+        return;
+      }
+      loadedStyles.add(key);
+
+      const newLink = document.createElement("link");
+      newLink.rel = "stylesheet";
+      if (link.id) newLink.id = link.id;
+      newLink.href = resolved.href;
+      stylePromises.push(new Promise((resolve) => {
+        newLink.addEventListener("load", resolve, { once: true });
+        newLink.addEventListener("error", resolve, { once: true });
+        window.setTimeout(resolve, 1200);
+      }));
+      document.head.appendChild(newLink);
+    });
+    return Promise.all(stylePromises);
+  }
+
+  async function runPageScripts(nextDoc, baseUrl) {
+    const scripts = [...nextDoc.querySelectorAll("body script")];
+    for (const oldScript of scripts) {
+      const src = oldScript.getAttribute("src");
+      if (src) {
+        let resolved;
+        try {
+          resolved = new URL(src, baseUrl);
+        } catch {
+          continue;
+        }
+        if (isShellScriptUrl(resolved.pathname)) continue;
+        const key = `${resolved.pathname}${resolved.search}`;
+
+        if (resolved.pathname.endsWith("/home-motion.js")) {
+          if (loadedOnceLibs.has(key)) {
+            if (typeof window.initHomeMotion === "function") window.initHomeMotion();
+            continue;
+          }
+          loadedOnceLibs.add(key);
+          await new Promise((resolve) => {
+            const s = document.createElement("script");
+            s.type = "module";
+            s.src = resolved.href;
+            s.onload = resolve;
+            s.onerror = resolve;
+            document.body.appendChild(s);
+          });
+          continue;
+        }
+
+        if (resolved.pathname.endsWith("/public-resumes.js")) {
+          if (loadedOnceLibs.has(key)) continue;
+          loadedOnceLibs.add(key);
+          await new Promise((resolve) => {
+            const s = document.createElement("script");
+            s.src = resolved.href;
+            s.onload = resolve;
+            s.onerror = resolve;
+            document.body.appendChild(s);
+          });
+          continue;
+        }
+
+        if (!scriptCache.has(resolved.href)) {
+          scriptCache.set(
+            resolved.href,
+            fetch(resolved.href, { credentials: "same-origin" }).then((r) => r.text())
+          );
+        }
+        try {
+          const code = await scriptCache.get(resolved.href);
+          (0, eval)(`${code}\n//# sourceURL=${resolved.href}`);
+        } catch (err) {
+          console.error(`Failed to run ${resolved.href}:`, err);
+        }
+      } else {
+        const inlineCode = oldScript.textContent || "";
+        if (!inlineCode.trim()) continue;
+        try {
+          (0, eval)(inlineCode);
+        } catch (err) {
+          console.error("Failed to run inline page script:", err);
+        }
+      }
+    }
+  }
+
+  async function navigateInAppShell(targetUrl, { pushState = true } = {}) {
+    const thisNav = ++navCounter;
+    let resolved;
+    try {
+      resolved = new URL(targetUrl, window.location.href);
+    } catch {
+      window.location.href = targetUrl;
+      return;
+    }
+
+    try {
+      const html = await preloadHtml(resolved.href);
+      if (thisNav !== navCounter) return;
+
+      const nextDoc = new DOMParser().parseFromString(html, "text/html");
+      const requiresAuth = nextDoc.body && nextDoc.body.dataset.authRequired === "true";
+      if (requiresAuth) {
+        let user = null;
+        try {
+          user = JSON.parse(localStorage.getItem("currentUser") || "null");
+        } catch {}
+        if (!user || !user.email) {
+          const redirectTarget = (nextDoc.body && nextDoc.body.dataset.authRedirect) || "auth.html";
+          navigateInAppShell(redirectTarget, { pushState: true });
+          return;
+        }
+      }
+
+      await ensureStylesLoaded(nextDoc, resolved.href);
+      if (thisNav !== navCounter) return;
+
+      document.title = nextDoc.title || document.title;
+      Object.keys(document.body.dataset).forEach((k) => delete document.body.dataset[k]);
+      if (nextDoc.body) {
+        Object.entries(nextDoc.body.dataset).forEach(([k, v]) => {
+          document.body.dataset[k] = v;
+        });
+      }
+
+      // Preserve shell nodes (#site-nav-root, #site-copyright, snow canvas, toast region) completely untouched
+      [...document.body.childNodes].forEach((node) => {
+        if (!isShellNode(node)) {
+          node.remove();
+        }
+      });
+
+      const insertBeforeTarget = document.getElementById("app-toast-region") || null;
+      const fragment = document.createDocumentFragment();
+      if (nextDoc.body) {
+        [...nextDoc.body.childNodes].forEach((node) => {
+          if (!isShellNode(node)) {
+            fragment.appendChild(document.importNode(node, true));
+          }
+        });
+      }
+      document.body.insertBefore(fragment, insertBeforeTarget);
+
+      if (pushState) {
+        window.history.pushState({ appShellUrl: resolved.href }, "", resolved.href);
+        if (!Array.isArray(window.__appHistoryStack)) {
+          window.__appHistoryStack = [window.location.href];
+        } else if (window.__appHistoryStack[window.__appHistoryStack.length - 1] !== resolved.href) {
+          window.__appHistoryStack.push(resolved.href);
+        }
+      }
+
+      if (typeof window.syncNavbarForUrl === "function") {
+        window.syncNavbarForUrl(resolved.href);
+      }
+
+      initCustomSelectDropdowns();
+
+      if (resolved.hash) {
+        const hashTarget = document.getElementById(resolved.hash.slice(1));
+        if (hashTarget) {
+          hashTarget.scrollIntoView({ behavior: "instant" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      await runPageScripts(nextDoc, resolved.href);
+    } catch (err) {
+      console.warn("App-shell navigation fallback:", err);
+      window.location.href = resolved.href;
+    }
+  }
+
+  window.navigateSmoothly = (url) => {
+    navigateInAppShell(url, { pushState: true });
+  };
+
+  window.history.replaceState({ appShellUrl: window.location.href }, "", window.location.href);
+  window.__appHistoryStack = [window.location.href];
+
+  window.addEventListener("popstate", () => {
+    navigateInAppShell(window.location.href, { pushState: false });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!anchor) return;
+    if (anchor.hasAttribute("download") || anchor.hasAttribute("data-no-pjax")) return;
+    const target = (anchor.getAttribute("target") || "").toLowerCase();
+    if (target && target !== "_self") return;
+
     const rawHref = anchor.getAttribute("href") || "";
     if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:") || rawHref.startsWith("javascript:")) {
       return;
     }
+
     let resolved;
     try {
       resolved = new URL(anchor.href, window.location.href);
@@ -307,29 +556,43 @@ function initInstantNavigation() {
       return;
     }
     if (resolved.origin !== window.location.origin) return;
-    const cleanUrl = `${resolved.origin}${resolved.pathname}${resolved.search}`;
-    if (resolved.pathname.endsWith("/explore.html") || resolved.pathname.endsWith("explore.html")) {
-      warmPublicResumesCache();
+    if (
+      resolved.pathname === window.location.pathname
+      && resolved.search === window.location.search
+      && resolved.hash
+    ) {
+      return;
     }
-    if (prefetched.has(cleanUrl)) return;
-    prefetched.add(cleanUrl);
-    const link = document.createElement("link");
-    link.rel = "prefetch";
-    link.as = "document";
-    link.href = cleanUrl;
-    document.head.appendChild(link);
-  }
+
+    event.preventDefault();
+    navigateInAppShell(resolved.href, { pushState: true });
+  });
 
   ["pointerenter", "focusin", "touchstart"].forEach((evt) => {
     document.addEventListener(evt, (event) => {
       const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (anchor) prefetchLink(anchor);
+      if (!anchor || anchor.hasAttribute("download")) return;
+      const rawHref = anchor.getAttribute("href") || "";
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:") || rawHref.startsWith("javascript:")) {
+        return;
+      }
+      let resolved;
+      try {
+        resolved = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (resolved.origin !== window.location.origin) return;
+      preloadHtml(resolved.href).catch(() => {});
     }, { passive: true, capture: true });
   });
 
-  const scheduleWarmup = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 300));
+  const scheduleWarmup = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 250));
   scheduleWarmup(() => {
     warmPublicResumesCache();
+    ["index.html", "explore.html", "support.html", "templates.html"].forEach((page) => {
+      preloadHtml(page).catch(() => {});
+    });
   });
 }
 
@@ -512,19 +775,22 @@ function initCustomSelectDropdowns() {
     renderOptions();
   });
 
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest(".ui-select")) {
-      closeAllSelectMenus();
-    }
-  });
+  if (!document.__uiSelectGlobalListeners) {
+    document.__uiSelectGlobalListeners = true;
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".ui-select")) {
+        closeAllSelectMenus();
+      }
+    });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.querySelector(".ui-select.is-open")) {
-      const openBtn = document.querySelector(".ui-select.is-open .ui-select-trigger");
-      closeAllSelectMenus();
-      openBtn?.focus();
-    }
-  });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && document.querySelector(".ui-select.is-open")) {
+        const openBtn = document.querySelector(".ui-select.is-open .ui-select-trigger");
+        closeAllSelectMenus();
+        openBtn?.focus();
+      }
+    });
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {

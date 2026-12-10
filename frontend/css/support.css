@@ -27,7 +27,7 @@
 .support-overview-copy h1 {
   margin: 0;
   color: var(--ink);
-  font: 700 clamp(28px, 4vw, 40px)/1.12 'Space Grotesk', sans-serif;
+  font: 700 clamp(28px, 4vw, 40px)/1.12 'Fraunces', sans-serif;
   letter-spacing: -0.04em;
 }
 
@@ -54,7 +54,7 @@
 .support-pillar-card h2 {
   margin: 0 0 8px;
   color: var(--ink);
-  font: 700 16px/1.3 'Space Grotesk', sans-serif;
+  font: 700 16px/1.3 'Fraunces', sans-serif;
 }
 
 .support-pillar-card p {
@@ -119,7 +119,7 @@
   max-width: 540px;
   margin: 0;
   color: var(--ink);
-  font: 800 clamp(36px, 5vw, 58px)/1.08 'Space Grotesk', sans-serif;
+  font: 800 clamp(36px, 5vw, 58px)/1.08 'Fraunces', sans-serif;
   letter-spacing: -0.055em;
 }
 
@@ -169,7 +169,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--primary-soft-ink);
-  font: 700 12px 'DM Sans', sans-serif;
+  font: 700 12px 'Work Sans', sans-serif;
   cursor: pointer;
 }
 .support-search-clear:hover { background: var(--surface-hover); }
@@ -274,7 +274,7 @@
 .support-still-help h2 {
   margin: 8px 0 7px;
   color: var(--ink);
-  font: 800 clamp(24px, 3vw, 32px)/1.2 'Space Grotesk', sans-serif;
+  font: 800 clamp(24px, 3vw, 32px)/1.2 'Fraunces', sans-serif;
   letter-spacing: -0.035em;
 }
 .support-section-heading p,
@@ -344,7 +344,7 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 700 15px/1.45 'DM Sans', sans-serif;
+  font: 700 15px/1.45 'Work Sans', sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -407,12 +407,12 @@
   border: 1px solid var(--green-border);
   border-radius: 50%;
   color: var(--primary-soft-ink);
-  font: 800 13px 'Space Grotesk', sans-serif;
+  font: 800 13px 'Fraunces', sans-serif;
 }
 .support-setup-note p { margin: 0; color: var(--ink-secondary); font-size: 12px; line-height: 1.65; }
 .support-setup-note strong { color: var(--ink); }
 .support-contact-decoration { display: flex; align-items: center; gap: 12px; margin-top: 27px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.support-contact-decoration-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; background: var(--primary-btn); color: var(--on-primary-color); font: 800 11px 'Space Grotesk', sans-serif; }
+.support-contact-decoration-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; background: var(--primary-btn); color: var(--on-primary-color); font: 800 11px 'Fraunces', sans-serif; }
 .support-contact-form { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow-soft); }
 .support-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 15px; }
 .support-form-grid label { display: block; min-width: 0; margin-bottom: 12px; color: var(--ink-secondary); font-size: 12px; font-weight: 700; }

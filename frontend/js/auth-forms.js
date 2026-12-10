@@ -158,7 +158,7 @@
           contactNumber: resolvedContactNumber,
           sessionToken: user.sessionToken
         }));
-        window.location.href = 'dashboard.html';
+        window.location.replace('dashboard.html');
       } catch (error) {
         message.classList.add('error');
         message.textContent = error instanceof Error ? error.message : String(error);

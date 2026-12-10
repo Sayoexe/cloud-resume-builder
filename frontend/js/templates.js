@@ -1,3 +1,4 @@
+(() => {
 const TEMPLATE_OPTIONS = {
   modern: {
     name: "Modern Executive",
@@ -19,9 +20,9 @@ const TEMPLATE_OPTIONS = {
     name: "Classic Heritage",
     description: "Playfair Display serif typography with double accent rules for finance, law, and executive roles.",
     sample: {
-      fullName: "Eleanor Vance",
+      fullName: "Aarav Mehta",
       role: "VP, Corporate Strategy",
-      contact: "eleanor.vance@example.com · New York · linkedin.com/in/eleanorvance",
+      contact: "aarav.mehta@example.com · New York · linkedin.com/in/aaravmehta",
       summary:
         "Finance and strategy executive advising leadership teams on capital allocation and global expansion.",
       experience:
@@ -35,9 +36,9 @@ const TEMPLATE_OPTIONS = {
     name: "Creative Studio",
     description: "Outfit display typography with a bold accent spine and timeline markers for designers and creators.",
     sample: {
-      fullName: "Maya Lin",
+      fullName: "Aarav Mehta",
       role: "Principal Product Designer",
-      contact: "maya.lin@example.com · San Francisco · mayalin.design",
+      contact: "aarav.mehta@example.com · San Francisco · aaravmehta.design",
       summary:
         "Product and brand designer crafting intuitive interfaces, cohesive design systems, and clear storytelling.",
       experience:
@@ -51,9 +52,9 @@ const TEMPLATE_OPTIONS = {
     name: "Elegant Minimal",
     description: "IBM Plex architectural two-column rows with generous whitespace and crisp hairline dividers.",
     sample: {
-      fullName: "Julian Ross",
+      fullName: "Aarav Mehta",
       role: "Staff Frontend Engineer",
-      contact: "julian@ross.dev · London · github.com/julianross",
+      contact: "aarav.mehta@example.com · London · github.com/aaravmehta",
       summary:
         "Frontend systems engineer focused on web performance, accessible UI primitives, and clean architecture.",
       experience:
@@ -170,7 +171,7 @@ function openTemplatePreview(templateId) {
 }
 
 function closeTemplatePreview() {
-  previewModal.classList.remove("open");
+  if (previewModal) previewModal.classList.remove("open");
   previewTemplateId = null;
 }
 
@@ -179,7 +180,12 @@ function selectTemplate(templateId) {
 
   const query = new URLSearchParams({ template: templateId });
   if (editingResumeId) query.set("resumeId", editingResumeId);
-  window.location.href = `builder.html?${query.toString()}`;
+  const url = `builder.html?${query.toString()}`;
+  if (typeof window.navigateSmoothly === "function") {
+    window.navigateSmoothly(url);
+  } else {
+    window.location.href = url;
+  }
 }
 
 function downloadSamplePdf() {
@@ -209,17 +215,22 @@ document.querySelectorAll("[data-close-template-preview]").forEach((button) => {
   button.addEventListener("click", closeTemplatePreview);
 });
 
-document.getElementById("preview-select-template").addEventListener("click", () => {
-  if (previewTemplateId) selectTemplate(previewTemplateId);
-});
+const previewSelectBtn = document.getElementById("preview-select-template");
+if (previewSelectBtn) {
+  previewSelectBtn.addEventListener("click", () => {
+    if (previewTemplateId) selectTemplate(previewTemplateId);
+  });
+}
 
 if (downloadSampleButton) {
   downloadSampleButton.addEventListener("click", downloadSamplePdf);
 }
 
-previewModal.addEventListener("click", (event) => {
-  if (event.target === previewModal) closeTemplatePreview();
-});
+if (previewModal) {
+  previewModal.addEventListener("click", (event) => {
+    if (event.target === previewModal) closeTemplatePreview();
+  });
+}
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeTemplatePreview();
@@ -229,3 +240,4 @@ const requestedPreview = templateQuery.get("preview");
 if (requestedPreview && TEMPLATE_OPTIONS[requestedPreview]) {
   openTemplatePreview(requestedPreview);
 }
+})();

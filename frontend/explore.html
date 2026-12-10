@@ -13,10 +13,11 @@
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
   <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/navbar.js"></script>
 </head>
 <body>
   <div id="site-nav-root"></div>
+  <div id="site-copyright" class="site-copyright no-print" aria-label="Copyright Cloudfolio">© Cloudfolio</div>
+  <script src="js/navbar.js"></script>
 
   <main class="container">
     <div class="page-heading">
@@ -49,6 +50,7 @@
   <script src="js/app.js"></script>
   <script src="js/public-resumes.js"></script>
   <script>
+    (() => {
     let publicResumes = [];
 
     function getSearchRank(resume, query) {
@@ -178,8 +180,11 @@
     document.getElementById('community-search').addEventListener('input', drawCards);
     document.getElementById('community-role-filter').addEventListener('change', drawCards);
     document.getElementById('community-sort').addEventListener('change', drawCards);
+    window.viewResume = viewResume;
+    window.resetCommunityFilters = resetCommunityFilters;
     initViewerModalEvents();
     renderPublic();
+    })();
   </script>
 </body>
 </html>

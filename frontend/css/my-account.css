@@ -13,7 +13,7 @@
 
 .account-heading h1 {
   margin: 8px 0 6px;
-  font: 800 clamp(30px, 4vw, 42px)/1.1 'Space Grotesk', sans-serif;
+  font: 800 clamp(30px, 4vw, 42px)/1.1 'Fraunces', sans-serif;
   letter-spacing: -1.2px;
 }
 
@@ -40,7 +40,7 @@
 .account-card-heading h2,
 .account-danger h2 {
   margin: 0 0 6px;
-  font: 800 20px/1.3 'Space Grotesk', sans-serif;
+  font: 800 20px/1.3 'Fraunces', sans-serif;
   color: var(--ink);
 }
 
@@ -279,7 +279,7 @@
 
 .account-delete-card h2 {
   margin: 6px 0;
-  font: 800 19px/1.25 'Space Grotesk', sans-serif;
+  font: 800 19px/1.25 'Fraunces', sans-serif;
 }
 
 .account-delete-card > p:not(.account-status) {

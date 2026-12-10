@@ -22,9 +22,24 @@
     return Boolean(getCurrentUser());
   }
 
+  const AUTH_PAGES = new Set(["auth.html", "login.html", "register.html"]);
+
+  function isAuthUrl(urlStr) {
+    try {
+      const page = new URL(urlStr, window.location.href).pathname.split("/").pop().toLowerCase();
+      return AUTH_PAGES.has(page);
+    } catch {
+      return false;
+    }
+  }
+
   function enforcePageAccess() {
     if (requiresAuth && !hasCurrentUser()) {
       window.location.replace(authRedirect);
+      return;
+    }
+    if (isAuthPage && hasCurrentUser()) {
+      window.location.replace("dashboard.html");
     }
   }
 
@@ -59,9 +74,35 @@
     return `<svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
   }
 
+  const PAGE_LABELS = {
+    "": "Home",
+    "index.html": "Home",
+    "dashboard.html": "My Resumes",
+    "explore.html": "Community",
+    "my-account.html": "My Account",
+    "support.html": "Support",
+    "feedback.html": "Feedback",
+    "templates.html": "Templates",
+    "builder.html": "Resume Builder",
+    "login.html": "Log in",
+    "register.html": "Create account",
+    "auth.html": "Account"
+  };
+
+  function getPageName(urlOrPath) {
+    const clean = String(urlOrPath || "").split(/[?#]/)[0].split("/").pop().toLowerCase();
+    return clean;
+  }
+
+  function getPageLabel(page) {
+    return PAGE_LABELS[page] || "CloudFolio";
+  }
+
   function menuLink(label, href, iconName, shortcut = "") {
+    const linkPage = getPageName(href);
+    const isActive = linkPage === currentPage || (currentPage === "" && linkPage === "index.html");
     const shortcutHtml = shortcut ? `<span class="ui-dropdown-shortcut" aria-hidden="true">${shortcut}</span>` : "";
-    return `<a class="ui-dropdown-item nav-menu-link" role="menuitem" href="${href}">${icon(iconName)}<span>${label}</span>${shortcutHtml}</a>`;
+    return `<a class="ui-dropdown-item nav-menu-link${isActive ? " is-active" : ""}" role="menuitem" href="${href}"${isActive ? ' aria-current="page"' : ""}>${icon(iconName)}<span>${label}</span>${shortcutHtml}</a>`;
   }
 
   function menuGroup(label, items) {
@@ -107,21 +148,20 @@
   root.innerHTML = `
     <nav class="site-nav" aria-label="Primary navigation">
       <div class="nav-brand-group">
-  ${!isHomePage ? `
-    <button class="nav-back-button" type="button"
-            id="nav-back-button"
-            aria-label="Go back"
-            title="Go back">
-      <svg viewBox="0 0 24 24" fill="none"
-           stroke="currentColor"
-           stroke-width="2"
-           stroke-linecap="round"
-           stroke-linejoin="round"
-           aria-hidden="true">
-        <path d="M19 12H5M12 19l-7-7 7-7"/>
-      </svg>
-    </button>
-  ` : ""}
+  <button class="nav-back-button" type="button"
+          id="nav-back-button"
+          aria-label="Go back"
+          title="Go back"
+          ${isHomePage ? "hidden" : ""}>
+    <svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
 
   <a class="nav-brand" href="index.html" aria-label="CloudFolio home">
     <svg class="brand-logo" viewBox="0 0 160 40" aria-hidden="true">
@@ -130,7 +170,7 @@
         <path d="M14.5 20.5h9.7l5 5v10H14.5z" fill="var(--card-bg)"/>
         <path d="M24.2 20.5v5h5M18 29h7M18 32h5" stroke="var(--amber-color)"/>
       </g>
-      <text x="49" y="26" fill="var(--text-main)" font-family="'Space Grotesk', Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
+      <text x="49" y="26" fill="var(--text-main)" font-family="'Fraunces', Segoe UI, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">CloudFolio</text>
     </svg>
   </a>
 </div>
@@ -164,15 +204,36 @@
     </dialog>
   `;
 
+  const activeTheme = document.documentElement.getAttribute("data-theme") || "dark";
+  root.querySelectorAll(".theme-btn[data-theme-choice]").forEach((btn) => {
+    const isActive = btn.getAttribute("data-theme-choice") === activeTheme;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+
   const backButton = root.querySelector("#nav-back-button");
 
 if (backButton) {
   backButton.addEventListener("click", () => {
-    const previousPage = document.referrer;
+    const loggedIn = hasCurrentUser();
+    const stack = Array.isArray(window.__appHistoryStack) ? window.__appHistoryStack : [];
+    for (let i = stack.length - 2; i >= 0; i -= 1) {
+      const candidate = stack[i];
+      if (loggedIn && isAuthUrl(candidate)) continue;
+      stack.length = i + 1;
+      if (typeof window.navigateSmoothly === "function") {
+        window.navigateSmoothly(candidate);
+      } else {
+        window.location.href = candidate;
+      }
+      return;
+    }
 
+    const previousPage = document.referrer;
     if (previousPage) {
       try {
-        if (new URL(previousPage).origin === window.location.origin) {
+        const parsed = new URL(previousPage);
+        if (parsed.origin === window.location.origin && !(loggedIn && isAuthUrl(previousPage))) {
           window.history.back();
           return;
         }
@@ -181,9 +242,12 @@ if (backButton) {
       }
     }
 
-    window.location.href = isAuthenticated
-      ? "dashboard.html"
-      : "index.html";
+    const fallbackUrl = loggedIn ? "dashboard.html" : "index.html";
+    if (typeof window.navigateSmoothly === "function") {
+      window.navigateSmoothly(fallbackUrl);
+    } else {
+      window.location.href = fallbackUrl;
+    }
   });
 }
 const menuToggle = root.querySelector(".nav-menu-toggle");
@@ -276,9 +340,32 @@ const menuToggle = root.querySelector(".nav-menu-toggle");
     if (shortcutMap[key]) {
       event.preventDefault();
       setMenuOpen(false, false);
-      window.location.href = shortcutMap[key];
+      if (typeof window.navigateSmoothly === "function") {
+        window.navigateSmoothly(shortcutMap[key]);
+      } else {
+        window.location.href = shortcutMap[key];
+      }
     }
   });
+
+  window.syncNavbarForUrl = (nextUrl) => {
+    try {
+      const parsed = new URL(nextUrl, window.location.href);
+      const nextPage = parsed.pathname.split("/").pop().toLowerCase();
+      const nextIsHome = nextPage === "" || nextPage === "index.html";
+      if (backButton) backButton.hidden = nextIsHome;
+
+      menu.querySelectorAll("a.nav-menu-link").forEach((link) => {
+        const linkPage = getPageName(link.getAttribute("href"));
+        const active = linkPage === nextPage || (nextPage === "" && linkPage === "index.html");
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+
+      setMenuOpen(false, false);
+    } catch {}
+  };
 
   logoutDialog.addEventListener("close", () => {
     menuToggle.focus();
