@@ -12,7 +12,7 @@
     const savedTheme = localStorage.getItem('cloudfolio_theme') || localStorage.getItem('cloudresume_theme');
     document.documentElement.setAttribute('data-theme', ['light', 'dark', 'christmas'].includes(savedTheme) ? savedTheme : 'dark');
   </script>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=14">
   <link rel="stylesheet" href="css/tpl-tech.css">
   <link rel="stylesheet" href="css/tpl-classic.css">
   <link rel="stylesheet" href="css/tpl-creative.css">
@@ -213,9 +213,12 @@
   </div>
 
   <footer class="site-footer">
-    <section class="developers-panel" id="developersPanel" aria-hidden="true">
+    <section class="developers-panel is-open" id="developersPanel">
       <div class="developers-panel-header">
-        <h2>Meet the Developers</h2>
+        <div>
+          <div class="eyebrow">Built by</div>
+          <h2>Meet the Developers</h2>
+        </div>
         <span class="team-badge">Our Team</span>
       </div>
 
@@ -305,15 +308,11 @@
 
     <div class="footer-bottom-bar">
       <span>© 2026 CloudFolio. All rights reserved.</span>
-      <button class="developers-toggle" id="toggleDevelopersBtn" type="button" aria-expanded="false" aria-controls="developersPanel">
-        Meet the Developers <span class="developers-toggle-arrow" aria-hidden="true">↑</span>
-      </button>
+      <span class="footer-powered">Powered by AWS</span>
     </div>
-
-    <p class="footer-powered">Powered by AWS Cloud ☁️</p>
   </footer>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=2"></script>
   <script src="js/public-resumes.js"></script>
   <script src="js/templates.js"></script>
   <script src="script.js"></script>

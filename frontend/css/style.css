@@ -1530,28 +1530,20 @@ label {
 
 .site-footer {
   max-width: 1180px;
-  margin: 28px auto 24px;
-  padding: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  background: rgba(16, 20, 27, 0.78);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(18px);
+  margin: 28px auto 32px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 12% 18%, var(--ambient-glow-1), transparent 46%),
+    radial-gradient(ellipse at 88% 82%, var(--ambient-glow-2), transparent 44%),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
   color: var(--muted);
   font-size: 13px;
 }
 .developers-panel {
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  transition: max-height 0.45s ease, opacity 0.35s ease, visibility 0s linear 0.45s;
-}
-.developers-panel.is-open {
-  max-height: 560px;
-  opacity: 1;
-  visibility: visible;
-  transition: max-height 0.45s ease, opacity 0.35s ease, visibility 0s linear 0s;
+  display: block;
 }
 .developers-panel-header {
   display: flex;
@@ -1561,17 +1553,17 @@ label {
   margin-bottom: 18px;
 }
 .developers-panel-header h2 {
-  margin: 0;
+  margin: 4px 0 0;
   color: var(--ink);
   font-size: clamp(20px, 2.5vw, 28px);
   letter-spacing: -0.03em;
 }
 .team-badge {
-  padding: 5px 10px;
-  border: 1px solid rgba(85, 211, 151, 0.24);
+  padding: 5px 11px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(85, 211, 151, 0.12);
-  color: #72dfa9;
+  background: var(--primary-soft);
+  color: var(--primary-soft-ink);
   font-size: 12px;
   font-weight: 700;
 }
@@ -1583,16 +1575,16 @@ label {
 .developer-card {
   min-width: 0;
   padding: 16px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--surface-elevated);
   text-align: center;
   transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
 }
 .developer-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
 }
 .developer-avatar {
   display: block;
@@ -1600,7 +1592,7 @@ label {
   height: 56px;
   margin: 0 auto 10px;
   border-radius: 50%;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
 .developer-card h3 {
   margin: 0;
@@ -1623,41 +1615,18 @@ label {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-.developers-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-.developers-toggle:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.09);
-}
-.developers-toggle-arrow {
-  display: inline-block;
-  transition: transform 0.3s ease;
-}
-.developers-toggle[aria-expanded="true"] .developers-toggle-arrow {
-  transform: rotate(180deg);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .footer-powered {
-  margin: 14px 0 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
+  margin: 0;
+  color: var(--amber-color);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 @media (max-width: 720px) {
   .site-footer { padding: 20px; }
