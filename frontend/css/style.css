@@ -1535,12 +1535,13 @@ label {
   max-width: 1180px;
   margin: 28px auto 32px;
   padding: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  background: rgba(16, 20, 27, 0.88);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 12% 18%, var(--ambient-glow-1), transparent 46%),
+    radial-gradient(ellipse at 88% 82%, var(--ambient-glow-2), transparent 44%),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
   color: var(--muted);
   font-size: 13px;
 }
