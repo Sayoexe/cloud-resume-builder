@@ -113,39 +113,55 @@ def verify_password(user, password):
     return secrets.compare_digest(incoming_hash, stored_hash)
 
 
+def sanitize_for_dynamodb(value):
+
+    if isinstance(value, float):
+        return Decimal(str(value))
+    if isinstance(value, dict):
+        return {k: sanitize_for_dynamodb(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [sanitize_for_dynamodb(v) for v in value]
+    return value
+
+
 def serialize_dynamodb_item(item):
 
+    clean_item = sanitize_for_dynamodb(item)
     return {
         name: dynamodb_serializer.serialize(value)
-        for name, value in item.items()
+        for name, value in clean_item.items()
     }
 
 
 def transact_authenticated_resume_write(owner_email, operation):
 
-    dynamodb.meta.client.transact_write_items(
-        TransactItems=[
-            {
-                "ConditionCheck": {
-                    "TableName": users_table.name,
-                    "Key": {
-                        "email": dynamodb_serializer.serialize(owner_email)
-                    },
-                    "ConditionExpression": (
-                        "attribute_not_exists(#accountStatus) "
-                        "OR #accountStatus = :active"
-                    ),
-                    "ExpressionAttributeNames": {
-                        "#accountStatus": "accountStatus"
-                    },
-                    "ExpressionAttributeValues": {
-                        ":active": {"S": "active"}
+    try:
+        dynamodb.meta.client.transact_write_items(
+            TransactItems=[
+                {
+                    "ConditionCheck": {
+                        "TableName": users_table.name,
+                        "Key": {
+                            "email": dynamodb_serializer.serialize(owner_email)
+                        },
+                        "ConditionExpression": (
+                            "attribute_not_exists(#accountStatus) "
+                            "OR #accountStatus = :active"
+                        ),
+                        "ExpressionAttributeNames": {
+                            "#accountStatus": "accountStatus"
+                        },
+                        "ExpressionAttributeValues": {
+                            ":active": {"S": "active"}
+                        }
                     }
-                }
-            },
-            operation
-        ]
-    )
+                },
+                operation
+            ]
+        )
+    except dynamodb.meta.client.exceptions.TransactionCanceledException as e:
+        print("TransactionCanceledException reasons:", e.response.get("CancellationReasons"))
+        raise
 
 
 def create_session_token(email, password_hash):
@@ -971,6 +987,8 @@ def create_resume(data, headers):
         for field in ("owner", "role"):
             if field in data:
                 item[field] = data[field]
+
+        item = sanitize_for_dynamodb(item)
 
         transact_authenticated_resume_write(
             owner_email,

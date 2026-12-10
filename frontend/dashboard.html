@@ -554,6 +554,18 @@
     });
 
     render();
+
+    const dashboardParams = new URLSearchParams(window.location.search);
+    if (dashboardParams.get('feedback') === 'submitted') {
+      dashboardParams.delete('feedback');
+      const remainingQuery = dashboardParams.toString();
+      window.history.replaceState(
+        {},
+        '',
+        `${window.location.pathname}${remainingQuery ? `?${remainingQuery}` : ''}${window.location.hash}`
+      );
+      showToast('Thank you for your feedback', 'success', 2000);
+    }
   </script>
 </body>
 </html>

@@ -404,7 +404,8 @@ dialog {
   margin: auto;
 }
 
-.logout-dialog {
+.logout-dialog,
+.feedback-thankyou-dialog {
   width: min(340px, calc(100vw - 32px));
   max-width: none;
   margin: auto;
@@ -415,12 +416,14 @@ dialog {
   background: transparent;
   color: var(--ink);
 }
-.logout-dialog::backdrop {
+.logout-dialog::backdrop,
+.feedback-thankyou-dialog::backdrop {
   background: var(--modal-backdrop);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
-.logout-dialog-card {
+.logout-dialog-card,
+.feedback-thankyou-card {
   display: grid;
   gap: 8px;
   padding: 18px 20px;
@@ -429,20 +432,31 @@ dialog {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.logout-dialog-card h2 {
+.feedback-thankyou-card {
+  text-align: center;
+  justify-items: center;
+}
+.logout-dialog-card h2,
+.feedback-thankyou-card h2 {
   font-size: 18px;
 }
-.logout-dialog-card p {
+.logout-dialog-card p,
+.feedback-thankyou-card p {
   color: var(--muted);
   font-size: 13.5px;
   line-height: 1.45;
 }
-.logout-dialog-actions {
+.logout-dialog-actions,
+.feedback-thankyou-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 4px;
+}
+.feedback-thankyou-actions {
+  justify-content: center;
+  margin-top: 8px;
 }
 .logout-confirm {
   background: var(--danger-color);
