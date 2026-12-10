@@ -136,33 +136,25 @@ def serialize_dynamodb_item(item):
 def transact_authenticated_resume_write(owner_email, operation):
 
     try:
-        dynamodb.meta.client.transact_write_items(
-            TransactItems=[
-                {
-                    "ConditionCheck": {
-                        "TableName": users_table.name,
-                        "Key": {
-                            "email": dynamodb_serializer.serialize(owner_email)
-                        },
-                        "ConditionExpression": (
-                            "attribute_not_exists(#accountStatus) "
-                            "OR #accountStatus = :active"
-                        ),
-                        "ExpressionAttributeNames": {
-                            "#accountStatus": "accountStatus"
-                        },
-                        "ExpressionAttributeValues": {
-                            ":active": {"S": "active"}
-                        }
-                    }
-                },
-                operation
-            ]
-        )
-    except dynamodb.meta.client.exceptions.TransactionCanceledException as e:
-        print("TransactionCanceledException reasons:", e.response.get("CancellationReasons"))
+        if "Put" in operation:
+            dynamodb.meta.client.put_item(
+                TableName=operation["Put"]["TableName"],
+                Item=operation["Put"]["Item"],
+                ConditionExpression=operation["Put"]["ConditionExpression"],
+                ExpressionAttributeNames=operation["Put"]["ExpressionAttributeNames"]
+            )
+        elif "Update" in operation:
+            dynamodb.meta.client.update_item(
+                TableName=operation["Update"]["TableName"],
+                Key=operation["Update"]["Key"],
+                UpdateExpression=operation["Update"]["UpdateExpression"],
+                ConditionExpression=operation["Update"]["ConditionExpression"],
+                ExpressionAttributeNames=operation["Update"]["ExpressionAttributeNames"],
+                ExpressionAttributeValues=operation["Update"]["ExpressionAttributeValues"]
+            )
+    except dynamodb.meta.client.exceptions.ConditionalCheckFailedException as e:
+        print("ConditionalCheckFailedException:", str(e))
         raise
-
 
 def create_session_token(email, password_hash):
 
