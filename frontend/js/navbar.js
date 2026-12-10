@@ -234,4 +234,13 @@ const menuToggle = root.querySelector(".nav-menu-toggle");
     if (event.target === logoutDialog) logoutDialog.close("cancel");
   });
 
+  if (!document.getElementById("site-copyright")) {
+    const copyrightEl = document.createElement("div");
+    copyrightEl.id = "site-copyright";
+    copyrightEl.className = "site-copyright no-print";
+    copyrightEl.setAttribute("aria-label", "Copyright Cloudfolio");
+    copyrightEl.textContent = "© Cloudfolio";
+    document.body.appendChild(copyrightEl);
+  }
+
 })();
