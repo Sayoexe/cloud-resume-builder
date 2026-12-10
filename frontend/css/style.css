@@ -2014,6 +2014,22 @@ label {
   padding: 8px 12px;
   font-size: 13px;
 }
+.search-input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.search-input-wrap svg {
+  position: absolute;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-input-wrap .compact-input {
+  padding-left: 34px;
+}
 
 .resume-list { display: grid; gap: 12px; }
 .resume-row {
@@ -2362,7 +2378,7 @@ label {
   .sheet-front { width: 292px; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .community-toolbar { grid-template-columns: 1fr; }
-  .compact-input { width: 100%; }
+  .search-input-wrap, .compact-input { width: 100%; }
   .resume-row, .public-card-top, .modal-header { align-items: flex-start; flex-direction: column; }
   .action-row { flex-direction: column; }
   .template-gallery-grid { grid-template-columns: 1fr; }
