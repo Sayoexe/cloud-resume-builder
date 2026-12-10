@@ -310,7 +310,7 @@ function initInstantNavigation() {
       warmPublicResumesCache();
     }
     if (htmlCache.has(cleanUrl)) return htmlCache.get(cleanUrl);
-    const promise = fetch(cleanUrl, { credentials: "same-origin" })
+    const promise = fetch(cleanUrl, { credentials: "same-origin", cache: "no-cache" })
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to load ${cleanUrl}`);
         return res.text();
