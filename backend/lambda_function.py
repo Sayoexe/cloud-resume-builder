@@ -15,7 +15,6 @@ from email.headerregistry import Address
 from decimal import Decimal
 from datetime import datetime, timezone
 from boto3.dynamodb.conditions import Attr
-from boto3.dynamodb.types import TypeSerializer
 
 
 # ==========================================
@@ -32,7 +31,6 @@ dynamodb = boto3.resource(
 users_table = dynamodb.Table("Users")
 resumes_table = dynamodb.Table("Resumes")
 feedback_table = dynamodb.Table("Feedback")
-dynamodb_serializer = TypeSerializer()
 
 HASH_ITERATIONS = 600000
 SESSION_TTL_SECONDS = 12 * 60 * 60
@@ -81,7 +79,7 @@ def json_response(status_code, data):
 
 
 # ==========================================
-# PASSWORD HASHING
+# PASSWORD HASHING & DYNAMODB HELPERS
 # ==========================================
 
 def hash_password(password, salt):
@@ -124,37 +122,27 @@ def sanitize_for_dynamodb(value):
     return value
 
 
-def serialize_dynamodb_item(item):
-
-    clean_item = sanitize_for_dynamodb(item)
-    return {
-        name: dynamodb_serializer.serialize(value)
-        for name, value in clean_item.items()
-    }
-
-
 def transact_authenticated_resume_write(owner_email, operation):
 
     try:
         if "Put" in operation:
-            dynamodb.meta.client.put_item(
-                TableName=operation["Put"]["TableName"],
+            resumes_table.put_item(
                 Item=operation["Put"]["Item"],
                 ConditionExpression=operation["Put"]["ConditionExpression"],
                 ExpressionAttributeNames=operation["Put"]["ExpressionAttributeNames"]
             )
         elif "Update" in operation:
-            dynamodb.meta.client.update_item(
-                TableName=operation["Update"]["TableName"],
+            resumes_table.update_item(
                 Key=operation["Update"]["Key"],
                 UpdateExpression=operation["Update"]["UpdateExpression"],
                 ConditionExpression=operation["Update"]["ConditionExpression"],
                 ExpressionAttributeNames=operation["Update"]["ExpressionAttributeNames"],
                 ExpressionAttributeValues=operation["Update"]["ExpressionAttributeValues"]
             )
-    except dynamodb.meta.client.exceptions.ConditionalCheckFailedException as e:
+    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException as e:
         print("ConditionalCheckFailedException:", str(e))
         raise
+
 
 def create_session_token(email, password_hash):
 
@@ -986,8 +974,7 @@ def create_resume(data, headers):
             owner_email,
             {
                 "Put": {
-                    "TableName": resumes_table.name,
-                    "Item": serialize_dynamodb_item(item),
+                    "Item": item,
                     "ConditionExpression": "attribute_not_exists(#resumeId)",
                     "ExpressionAttributeNames": {
                         "#resumeId": "resumeId"
@@ -1002,9 +989,9 @@ def create_resume(data, headers):
             "resume": resume_without_private_fields(item)
         })
 
-    except dynamodb.meta.client.exceptions.TransactionCanceledException:
+    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
         return json_response(409, {
-            "message": "Resume could not be saved because the account status changed. Please retry."
+            "message": "Resume could not be saved because the resume ID already exists. Please retry."
         })
 
     except Exception as e:
@@ -1201,12 +1188,11 @@ def update_resume(data, headers):
             owner_email,
             {
                 "Update": {
-                    "TableName": resumes_table.name,
-                    "Key": serialize_dynamodb_item({"resumeId": resume_id}),
+                    "Key": {"resumeId": resume_id},
                     "UpdateExpression": "SET " + ", ".join(update_parts),
                     "ConditionExpression": "#ownerEmail = :ownerEmail",
                     "ExpressionAttributeNames": expression_names,
-                    "ExpressionAttributeValues": serialize_dynamodb_item({
+                    "ExpressionAttributeValues": sanitize_for_dynamodb({
                         **expression_values,
                         ":ownerEmail": owner_email
                     })
@@ -1218,7 +1204,7 @@ def update_resume(data, headers):
             "message": "Resume updated successfully"
         })
 
-    except dynamodb.meta.client.exceptions.TransactionCanceledException:
+    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
 
         return json_response(404, {
             "message": "Resume not found or access denied"
@@ -1383,8 +1369,7 @@ def set_resume_visibility(data, headers):
             owner_email,
             {
                 "Update": {
-                    "TableName": resumes_table.name,
-                    "Key": serialize_dynamodb_item({"resumeId": resume_id}),
+                    "Key": {"resumeId": resume_id},
                     "UpdateExpression": (
                         "SET isPublic = :visibility, updatedAt = :updatedAt"
                     ),
@@ -1392,11 +1377,11 @@ def set_resume_visibility(data, headers):
                     "ExpressionAttributeNames": {
                         "#ownerEmail": "ownerEmail"
                     },
-                    "ExpressionAttributeValues": serialize_dynamodb_item({
+                    "ExpressionAttributeValues": {
                         ":visibility": is_public,
                         ":updatedAt": datetime.now(timezone.utc).isoformat(),
                         ":ownerEmail": owner_email
-                    })
+                    }
                 }
             }
         )
@@ -1405,7 +1390,7 @@ def set_resume_visibility(data, headers):
             "message": "Resume visibility updated"
         })
 
-    except dynamodb.meta.client.exceptions.TransactionCanceledException:
+    except resumes_table.meta.client.exceptions.ConditionalCheckFailedException:
 
         return json_response(404, {
             "message": "Resume not found or access denied"
