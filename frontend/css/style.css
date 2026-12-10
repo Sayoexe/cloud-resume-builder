@@ -1530,28 +1530,149 @@ label {
 
 .site-footer {
   max-width: 1180px;
-  margin: 28px auto 0;
-  padding: 24px;
-  border-top: 1px solid var(--line);
+  margin: 28px auto 24px;
+  padding: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(16, 20, 27, 0.78);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(18px);
+  color: var(--muted);
+  font-size: 13px;
+}
+.developers-panel {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-height 0.45s ease, opacity 0.35s ease, visibility 0s linear 0.45s;
+}
+.developers-panel.is-open {
+  max-height: 560px;
+  opacity: 1;
+  visibility: visible;
+  transition: max-height 0.45s ease, opacity 0.35s ease, visibility 0s linear 0s;
+}
+.developers-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.developers-panel-header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(20px, 2.5vw, 28px);
+  letter-spacing: -0.03em;
+}
+.team-badge {
+  padding: 5px 10px;
+  border: 1px solid rgba(85, 211, 151, 0.24);
+  border-radius: 999px;
+  background: rgba(85, 211, 151, 0.12);
+  color: #72dfa9;
+  font-size: 12px;
+  font-weight: 700;
+}
+.developer-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.developer-card {
+  min-width: 0;
+  padding: 16px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  text-align: center;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+.developer-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+.developer-avatar {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+.developer-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.developer-card p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.developers-tagline {
+  margin: 18px 0 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+.footer-bottom-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.developers-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.developers-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+}
+.developers-toggle-arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+.developers-toggle[aria-expanded="true"] .developers-toggle-arrow {
+  transform: rotate(180deg);
+}
+.footer-powered {
+  margin: 14px 0 0;
+  text-align: center;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
-.footer-links {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
+@media (max-width: 720px) {
+  .site-footer { padding: 20px; }
+  .developer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .developer-card:last-child { grid-column: 1 / -1; width: calc(50% - 6px); justify-self: center; }
+  .footer-bottom-bar { align-items: flex-start; flex-direction: column; }
+  .developers-toggle { align-self: flex-end; }
 }
-.footer-links a {
-  text-decoration: none;
-  color: var(--muted);
-  font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  .developers-panel,
+  .developers-toggle-arrow,
+  .developer-card {
+    transition: none;
+  }
 }
-.footer-links a:hover { color: var(--ink); }
 
 .site-copyright {
   position: fixed;
