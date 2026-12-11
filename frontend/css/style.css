@@ -2701,6 +2701,7 @@ label {
    Builder Page
    ========================================================= */
 .builder-form h3 { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); margin: 4px 0 10px; }
+.builder-form .ui-select { margin: 7px 0 14px; }
 .form-section + .form-section { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
 .check-row { display: flex; align-items: center; gap: 8px; color: var(--ink-secondary); cursor: pointer; }
 .check-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
@@ -3095,11 +3096,11 @@ label {
 
 .toast-region {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  right: 20px;
+  bottom: 20px;
   z-index: 300;
   display: grid;
+  justify-items: end;
   gap: 8px;
   width: min(320px, calc(100vw - 32px));
   pointer-events: none;
@@ -3113,16 +3114,16 @@ label {
   color: var(--ink);
   font-size: 13.5px;
   line-height: 1.4;
-  text-align: center;
+  text-align: left;
   box-shadow: var(--shadow);
   opacity: 0;
-  transform: scale(0.96);
+  transform: translateY(10px);
   transition: opacity 180ms ease, transform 180ms ease;
   pointer-events: auto;
   overflow-wrap: anywhere;
 }
 .app-toast-error { border-left-color: var(--red); }
-.app-toast.is-visible { opacity: 1; transform: scale(1); }
+.app-toast.is-visible { opacity: 1; transform: translateY(0); }
 
 /* =========================================================
    Responsive Breakpoints
@@ -3246,7 +3247,7 @@ label {
   .template-choice-actions .btn { flex: 1; }
   .template-demo-frame { height: 240px; }
   .template-demo-mini { width: 222.22%; transform: scale(0.45); }
-  .toast-region { width: min(300px, calc(100vw - 32px)); }
+  .toast-region { right: 16px; bottom: 16px; width: min(300px, calc(100vw - 32px)); }
   .feedback-owner-item header { flex-direction: column; }
   .auth-story { padding-right: 18px; padding-left: 18px; }
   .auth-workspace-visual { max-width: 460px; }
