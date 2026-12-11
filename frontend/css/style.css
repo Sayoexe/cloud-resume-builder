@@ -3096,8 +3096,11 @@ label {
 
 .toast-region {
   position: fixed;
+  top: auto;
+  left: auto;
   right: 20px;
   bottom: 20px;
+  transform: none;
   z-index: 300;
   display: grid;
   justify-items: end;
